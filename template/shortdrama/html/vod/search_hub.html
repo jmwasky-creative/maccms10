@@ -1,0 +1,25 @@
+{php}$sd_tab='search'; $sd_back=''; $sd_headkey='search';{/php}
+<!DOCTYPE html>
+<html lang="{$content_lang|default='en-us'}">
+<head>
+{include file="public/sd_boot"}
+</head>
+<body class="sd-app-body">
+<div class="sd-app">
+{include file="public/sd_top"}
+<main class="sd-main">
+  <form class="sd-search" method="get" action="{:mac_url('vod/search')}">
+    <input type="search" name="wd" value="" placeholder="{$sd.searchPh}" autocomplete="off">
+    <button type="submit">{$sd.search}</button>
+  </form>
+  <div class="sd-h"><h2>{$sd.trending}</h2></div>
+  <div class="sd-grid">
+    {maccms:vod num="12" paging="no" order="desc" by="hits_week" id="vo"}
+    {include file="public/sd_card"}
+    {/maccms:vod}
+  </div>
+</main>
+{include file="public/sd_tab"}
+</div>
+</body>
+</html>

@@ -1,0 +1,90 @@
+{php}
+$sd_tab='';
+$sd_back='';
+$sd_heading='';
+$__ep = '';
+if (!empty($obj['vod_play_list'][$param['sid']]['urls'][$param['nid']]['name'])) {
+    $__ep = $obj['vod_play_list'][$param['sid']]['urls'][$param['nid']]['name'];
+}
+$__next = !empty($obj['player_info']['link_next']) ? $obj['player_info']['link_next'] : '';
+$__need = 0;
+if (!empty($popedom['points'])) { $__need = intval($popedom['points']); }
+if ($__need < 1 && !empty($obj['player_info']['points'])) { $__need = intval($obj['player_info']['points']); }
+{/php}
+<!DOCTYPE html>
+<html lang="{$content_lang|default='en-us'}">
+<head>
+{include file="public/sd_boot"}
+</head>
+<body class="sd-app-body" style="background:#000">
+<div class="sd-play" id="sd-play"
+  data-vod="{$obj.vod_id}"
+  data-sid="{$param.sid}"
+  data-nid="{$param.nid}"
+  data-next="{$__next}"
+  data-name="{$obj.vod_name}"
+  data-ep="{$__ep}"
+  data-pic="{:mac_url_img($obj.vod_pic)}">
+  <div class="sd-stage">
+    <a class="sd-back" href="{$maccms.path}" style="position:absolute;z-index:5;top:calc(10px + env(safe-area-inset-top));left:12px">←</a>
+    {if condition="$obj.vod_copyright eq 1 && $GLOBALS['config']['app']['copyright_status'] eq 1"}
+    <div class="sd-stage-cover" style="background-image:url({:mac_url_img($obj.vod_pic)})"></div>
+    <div class="sd-gate"><h1>{$obj.vod_name}</h1><p>{$sd.copyrightOff}</p></div>
+    {elseif condition="$obj.vod_lock" /}
+    <div class="sd-stage-cover" style="background-image:url({:mac_url_img($obj.vod_pic)})"></div>
+    <div class="sd-gate"><h1>{$obj.vod_name}</h1><p>{$sd.locked}</p></div>
+    {elseif condition="$popedom.code gt 1" /}
+    <div class="sd-stage-cover" style="background-image:url({:mac_url_img($obj.vod_pic)})"></div>
+    <div class="sd-gate">
+      <h1>{$obj.vod_name}</h1>
+      <p id="sd-gate-msg">{if condition="$user.user_id gt 0"}{$sd.vipToWatch}{else/}{$sd.loginToWatch}{/if}{if condition="$__need gt 0"} · {$__need}{/if}</p>
+      <div class="sd-btn-row">
+        {if condition="$user.user_id elt 0"}<a class="sd-btn" href="{:url('user/login')}">{$sd.login}</a>{/if}
+        <a class="sd-btn" href="{:url('user/upgrade')}">{$sd.vip}</a>
+        <a class="sd-btn-ghost" href="{:url('user/buy')}">{$sd.recharge}</a>
+        {if condition="$__need gt 0 && $user.user_id gt 0"}
+        <button type="button" class="sd-btn" id="sd-unlock" data-login="{:url('user/login')}" data-buy-type="4">{$sd.unlock}</button>
+        {/if}
+      </div>
+    </div>
+    {else/}
+    {$player_data}{$player_js}
+    {/if}
+  </div>
+  <div class="sd-dock">
+    <div class="sd-dock-meta">
+      <strong>{$obj.vod_name}</strong>
+      <span>{$__ep}{if condition="$obj.type.type_name neq ''"} · {$obj.type.type_name}{/if}</span>
+    </div>
+    <button type="button" id="sd-fav" class="{if condition="$vod_play_is_fav eq 1"}is-on{/if}" data-uid="{$vod_play_fav_ulog_id|default=''}" data-login="{:url('user/login')}" data-on="{$sd.favorited}" data-off="{$sd.favorite}"><span>{if condition="$vod_play_is_fav eq 1"}{$sd.favorited}{else/}{$sd.favorite}{/if}</span></button>
+    <button type="button" id="sd-open-eps">{$sd.episodes}</button>
+    {if condition="$__next neq ''"}<a class="sd-mini" href="{$__next}">{$sd.nextEp}</a>{/if}
+  </div>
+</div>
+<div class="sd-mask" id="sd-mask" hidden></div>
+<section class="sd-sheet" id="sd-sheet" hidden>
+  <header><strong>{$sd.episodes}</strong><button type="button" class="sd-back" id="sd-close-eps">×</button></header>
+  <div class="body">
+    <div class="sd-lines">
+      {maccms:foreach name="obj.vod_play_list" id="line"}
+      <button type="button" class="{if condition="$line.sid eq $param.sid"}is-on{/if}" onclick="location.href='{:mac_url_vod_play($obj,['sid'=>$line.sid,'nid'=>1])}'">{$line.player_info.show}</button>
+      {/maccms:foreach}
+    </div>
+    {maccms:foreach name="obj.vod_play_list" id="line"}
+    {if condition="$line.sid eq $param.sid"}
+    <div class="sd-eps">
+      {maccms:foreach name="line.urls" id="ep"}
+      <a class="{if condition="$ep.nid eq $param.nid"}is-on{/if}" href="{:mac_url_vod_play($obj,['sid'=>$line.sid,'nid'=>$ep.nid])}">{$ep.name}</a>
+      {/maccms:foreach}
+    </div>
+    {/if}
+    {/maccms:foreach}
+    {if condition="$GLOBALS['config']['comment']['status'] eq 1"}
+    <div class="sd-h"><h2>{$sd.comments}</h2></div>
+    <div class="sd-comments" data-mid="1" data-rid="{$obj.vod_id}" data-save="{:mac_url('comment/saveData')}" data-url="{:mac_url('comment/ajax',['rid'=>$obj['vod_id'],'mid'=>1])}"></div>
+    <p id="sd-cmt-msg" class="sd-muted"></p>
+    {/if}
+  </div>
+</section>
+</body>
+</html>

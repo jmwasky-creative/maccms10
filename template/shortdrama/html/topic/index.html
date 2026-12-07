@@ -1,0 +1,27 @@
+{php}$sd_tab='topics'; $sd_back=$maccms['path']; $sd_headkey='topics';{/php}
+<!DOCTYPE html>
+<html lang="{$content_lang|default='en-us'}">
+<head>
+{include file="public/sd_boot"}
+</head>
+<body class="sd-app-body">
+<div class="sd-app">
+{include file="public/sd_top"}
+<main class="sd-main">
+  <div class="sd-list">
+    {maccms:topic num="12" paging="yes" half="3" pageurl="topic/index" order="desc" by="time" id="topic"}
+    <a class="sd-menu" href="{:mac_url_topic_detail($topic)}">
+      <span>
+        <strong>{$topic.topic_name}</strong><br>
+        <small>{$topic.topic_blurb}</small>
+      </span>
+    </a>
+    {/maccms:topic}
+  </div>
+  {if condition="empty($__PAGING__.record_total)"}<p class="sd-empty">{$sd.empty}</p>{/if}
+  {include file="public/sd_paging"}
+</main>
+{include file="public/sd_tab"}
+</div>
+</body>
+</html>

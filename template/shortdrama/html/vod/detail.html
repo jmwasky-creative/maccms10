@@ -1,0 +1,42 @@
+{php}$sd_tab='home'; $sd_back=$maccms['path']; $sd_heading='';{/php}
+<!DOCTYPE html>
+<html lang="{$content_lang|default='en-us'}">
+<head>
+{include file="public/sd_boot"}
+</head>
+<body class="sd-app-body">
+<div class="sd-app">
+{include file="public/sd_top"}
+<main class="sd-main">
+  <section class="sd-hero">
+    <a class="sd-poster" href="{:mac_url_vod_play($obj,['sid'=>1,'nid'=>1])}"><img src="{:mac_url_img($obj.vod_pic)}" alt="{$obj.vod_name}"></a>
+    <div>
+      <div class="sd-kicker">{$obj.type.type_name}</div>
+      <h2>{$obj.vod_name}</h2>
+      <p>{$obj.vod_blurb}</p>
+      <div class="sd-btn-row">
+        <a class="sd-btn" href="{:mac_url_vod_play($obj,['sid'=>1,'nid'=>1])}">{$sd.playNow}</a>
+        <button type="button" class="sd-btn-ghost" id="sd-fav" data-vod="{$obj.vod_id}" data-login="{:url('user/login')}" data-on="{$sd.favorited}" data-off="{$sd.favorite}"><span>{$sd.favorite}</span></button>
+      </div>
+    </div>
+  </section>
+  {if condition="$obj.vod_content neq ''"}<p class="sd-blurb">{$obj.vod_content|mac_filter_html}</p>{/if}
+  <div class="sd-h"><h2>{$sd.episodes}</h2></div>
+  {maccms:foreach name="obj.vod_play_list" id="line"}
+  <p class="sd-muted">{$line.player_info.show}</p>
+  <div class="sd-eps">
+    {maccms:foreach name="line.urls" id="ep"}
+    <a href="{:mac_url_vod_play($obj,['sid'=>$line.sid,'nid'=>$ep.nid])}">{$ep.name}</a>
+    {/maccms:foreach}
+  </div>
+  {/maccms:foreach}
+  {if condition="$GLOBALS['config']['comment']['status'] eq 1"}
+  <div class="sd-h"><h2>{$sd.comments}</h2></div>
+  <div class="sd-comments" data-mid="1" data-rid="{$obj.vod_id}" data-save="{:mac_url('comment/saveData')}" data-url="{:mac_url('comment/ajax',['rid'=>$obj['vod_id'],'mid'=>1])}"></div>
+  <p id="sd-cmt-msg" class="sd-muted"></p>
+  {/if}
+</main>
+{include file="public/sd_tab"}
+</div>
+</body>
+</html>

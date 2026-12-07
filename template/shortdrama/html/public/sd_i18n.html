@@ -1,0 +1,67 @@
+{php}
+$__sdLang = isset($content_lang) ? (string)$content_lang : 'en-us';
+$__sdPack = array(
+  'en-us' => array(
+    'home'=>'Home','rank'=>'Rank','topics'=>'Topics','search'=>'Search','me'=>'Me',
+    'latest'=>'New','trending'=>'Trending','continue'=>'Continue','episodes'=>'Episodes',
+    'nextEp'=>'Next','playNow'=>'Play','favorite'=>'Save','favorited'=>'Saved',
+    'comments'=>'Comments','send'=>'Send','login'=>'Sign in','logout'=>'Sign out',
+    'account'=>'Account','password'=>'Password','vip'=>'VIP','recharge'=>'Recharge',
+    'points'=>'Points','pointLog'=>'Points log','orders'=>'Orders','history'=>'History',
+    'favorites'=>'Favorites','checkin'=>'Check-in','invite'=>'Invite','mall'=>'Points mall',
+    'profile'=>'Profile','week'=>'This week','month'=>'This month','allTime'=>'All time',
+    'empty'=>'Nothing here yet','back'=>'Back','more'=>'More','searchPh'=>'Search dramas',
+    'prev'=>'Previous','next'=>'Next','findpass'=>'Forgot password',
+    'newAccount'=>'A new account is created the first time you sign in.',
+    'unlock'=>'Unlock with points','loginToWatch'=>'Sign in to watch this episode.',
+    'vipToWatch'=>'This episode needs VIP or points.','copyrightOff'=>'This title is unavailable.',
+    'locked'=>'This episode cannot be played right now.','guest'=>'Guest','balance'=>'Balance',
+    'categories'=>'Categories','lines'=>'Lines','commentPh'=>'Write a comment',
+    'results'=>'Results','allDramas'=>'All dramas',
+  ),
+  'zh-cn' => array(
+    'home'=>'首页','rank'=>'排行','topics'=>'专题','search'=>'搜索','me'=>'我的',
+    'latest'=>'最新','trending'=>'热播','continue'=>'继续看','episodes'=>'选集',
+    'nextEp'=>'下一集','playNow'=>'播放','favorite'=>'收藏','favorited'=>'已收藏',
+    'comments'=>'评论','send'=>'发送','login'=>'登录','logout'=>'退出',
+    'account'=>'账号','password'=>'密码','vip'=>'会员','recharge'=>'充值',
+    'points'=>'积分','pointLog'=>'积分记录','orders'=>'订单','history'=>'观看记录',
+    'favorites'=>'收藏','checkin'=>'签到','invite'=>'邀请','mall'=>'积分商城',
+    'profile'=>'资料','week'=>'周榜','month'=>'月榜','allTime'=>'总榜',
+    'empty'=>'这里还没有内容','back'=>'返回','more'=>'更多','searchPh'=>'搜索短剧',
+    'prev'=>'上一页','next'=>'下一页','findpass'=>'忘记密码',
+    'newAccount'=>'第一次登录会自动创建账号。',
+    'unlock'=>'用积分解锁','loginToWatch'=>'登录后即可观看本集。',
+    'vipToWatch'=>'本集需要会员或积分。','copyrightOff'=>'该剧暂不可播放。',
+    'locked'=>'本集暂时无法播放。','guest'=>'访客','balance'=>'余额',
+    'categories'=>'分类','lines'=>'线路','commentPh'=>'写一条评论',
+    'results'=>'结果','allDramas'=>'全部短剧',
+  ),
+  'zh-tw' => array(
+    'home'=>'首頁','rank'=>'排行','topics'=>'專題','search'=>'搜尋','me'=>'我的',
+    'latest'=>'最新','trending'=>'熱播','continue'=>'繼續看','episodes'=>'選集',
+    'nextEp'=>'下一集','playNow'=>'播放','favorite'=>'收藏','favorited'=>'已收藏',
+    'comments'=>'評論','send'=>'發送','login'=>'登入','logout'=>'登出',
+    'account'=>'帳號','password'=>'密碼','vip'=>'會員','recharge'=>'儲值',
+    'points'=>'點數','pointLog'=>'點數紀錄','orders'=>'訂單','history'=>'觀看紀錄',
+    'favorites'=>'收藏','checkin'=>'簽到','invite'=>'邀請','mall'=>'點數商城',
+    'profile'=>'資料','week'=>'週榜','month'=>'月榜','allTime'=>'總榜',
+    'empty'=>'這裡還沒有內容','back'=>'返回','more'=>'更多','searchPh'=>'搜尋短劇',
+    'prev'=>'上一頁','next'=>'下一頁','findpass'=>'忘記密碼',
+    'newAccount'=>'第一次登入會自動建立帳號。',
+    'unlock'=>'用點數解鎖','loginToWatch'=>'登入後即可觀看本集。',
+    'vipToWatch'=>'本集需要會員或點數。','copyrightOff'=>'該劇暫不可播放。',
+    'locked'=>'本集暫時無法播放。','guest'=>'訪客','balance'=>'餘額',
+    'categories'=>'分類','lines'=>'線路','commentPh'=>'寫一則評論',
+    'results'=>'結果','allDramas'=>'全部短劇',
+  ),
+);
+if (!isset($__sdPack[$__sdLang])) { $__sdLang = 'en-us'; }
+$sd = $__sdPack[$__sdLang];
+$sd_lang = $__sdLang;
+if (!isset($sd_tab)) { $sd_tab = ''; }
+if (!isset($sd_title)) { $sd_title = ''; }
+if (!isset($sd_back)) { $sd_back = ''; }
+if (!isset($sd_heading)) { $sd_heading = ''; }
+if (!empty($sd_headkey) && isset($sd[$sd_headkey])) { $sd_heading = $sd[$sd_headkey]; }
+{/php}

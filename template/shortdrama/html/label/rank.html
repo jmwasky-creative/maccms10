@@ -1,0 +1,42 @@
+{php}$sd_tab='rank'; $sd_back=$maccms['path']; $sd_headkey='rank';{/php}
+<!DOCTYPE html>
+<html lang="{$content_lang|default='en-us'}">
+<head>
+{include file="public/sd_boot"}
+</head>
+<body class="sd-app-body">
+<div class="sd-app">
+{include file="public/sd_top"}
+<main class="sd-main">
+  <div class="sd-chips">
+    {volist name="label_rank_types" id="rt"}
+    {if condition="$rt.type_id gt 0"}
+    {maccms:type ids="'.$rt['type_id'].'" num="1" id="rtype"}
+    <a class="sd-chip" href="{:mac_url_type($rtype)}">{$rtype.type_name}</a>
+    {/maccms:type}
+    {/if}
+    {/volist}
+  </div>
+  <div class="sd-h"><h2>{$sd.week}</h2></div>
+  <div class="sd-grid">
+    {maccms:vod num="12" paging="no" order="desc" by="hits_week" id="vo"}
+    {include file="public/sd_card"}
+    {/maccms:vod}
+  </div>
+  <div class="sd-h"><h2>{$sd.month}</h2></div>
+  <div class="sd-grid">
+    {maccms:vod num="12" paging="no" order="desc" by="hits_month" id="vo"}
+    {include file="public/sd_card"}
+    {/maccms:vod}
+  </div>
+  <div class="sd-h"><h2>{$sd.allTime}</h2></div>
+  <div class="sd-grid">
+    {maccms:vod num="12" paging="no" order="desc" by="hits" id="vo"}
+    {include file="public/sd_card"}
+    {/maccms:vod}
+  </div>
+</main>
+{include file="public/sd_tab"}
+</div>
+</body>
+</html>

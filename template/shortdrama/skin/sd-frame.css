@@ -1,0 +1,43 @@
+/* Phone column for pages inherited from the default theme
+   (VIP, points, orders, favorites, history, check-in, invite, mall). */
+html.sd-theme body:not(.sd-app-body) {
+  background: #07080d !important;
+}
+html.sd-theme body:not(.sd-app-body) .show-pc,
+html.sd-theme body:not(.sd-app-body) .head_box.show-pc {
+  display: none !important;
+}
+html.sd-theme body:not(.sd-app-body) .head_box.show-mobile {
+  display: block !important;
+}
+html.sd-theme body:not(.sd-app-body) .site-head-wrap,
+html.sd-theme body:not(.sd-app-body) .member-wrap,
+html.sd-theme body:not(.sd-app-body) #member,
+html.sd-theme body:not(.sd-app-body) .container {
+  max-width: 480px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+html.sd-theme body:not(.sd-app-body) #left {
+  display: none !important;
+}
+html.sd-theme body:not(.sd-app-body) #right,
+html.sd-theme body:not(.sd-app-body) .co-right {
+  float: none !important;
+  width: auto !important;
+  max-width: 100% !important;
+}
+html.sd-theme body:not(.sd-app-body) .member-wrap {
+  min-height: 100dvh;
+  background: #0e1016;
+}
+html.sd-theme body:not(.sd-app-body) input,
+html.sd-theme body:not(.sd-app-body) textarea,
+html.sd-theme body:not(.sd-app-body) select {
+  max-width: 100%;
+}
+html.sd-theme body:not(.sd-app-body) .m-nav {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}

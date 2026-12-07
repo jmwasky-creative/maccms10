@@ -1,0 +1,11 @@
+{if condition="!empty($__PAGING__.page_total) && $__PAGING__.page_total gt 1"}
+<nav class="sd-page">
+  {if condition="$__PAGING__.page_current gt 1"}
+  <a href="{$__PAGING__.page_url|mac_url_page=$__PAGING__.page_prev}">{$sd.prev}</a>
+  {else/}<span>{$sd.prev}</span>{/if}
+  <span>{$__PAGING__.page_current}/{$__PAGING__.page_total}</span>
+  {if condition="$__PAGING__.page_current lt $__PAGING__.page_total"}
+  <a href="{$__PAGING__.page_url|mac_url_page=$__PAGING__.page_next}">{$sd.next}</a>
+  {else/}<span>{$sd.next}</span>{/if}
+</nav>
+{/if}

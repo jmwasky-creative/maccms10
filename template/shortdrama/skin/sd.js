@@ -137,6 +137,7 @@
     var key = vod + ":" + sid + ":" + nid;
 
     upsertHist({ id: vod, sid: sid, nid: nid, name: name, ep: ep, pic: pic, url: url, t: 0, at: Date.now() });
+    recordHit(root.getAttribute("data-mid") || (window.maccms && maccms.mid) || "1", vod);
     if (loggedIn()) {
       post(apiBase() + "/user/ajax_ulog?ac=set", enc({
         mid: 1, id: vod, sid: sid, nid: nid, type: 4
@@ -251,6 +252,14 @@
     }, 500);
   }
 
+  function recordHit(mid, id) {
+    if (!id) return;
+    var path = (window.maccms && maccms.path) ? String(maccms.path).replace(/\/+$/, "") : "";
+    var url = (path ? path : "") + "/index.php/ajax/hits?mid=" + encodeURIComponent(mid || "1")
+      + "&id=" + encodeURIComponent(id) + "&type=update";
+    fetch(url, { credentials: "same-origin" }).catch(function () {});
+  }
+
   function initComments(root) {
     var box = $(".sd-comments", root);
     if (!box) return;
@@ -269,6 +278,11 @@
         })
         .catch(function () {});
     }
+    window.MAC = window.MAC || {};
+    window.MAC.Comment = window.MAC.Comment || {};
+    window.MAC.Comment.Show = function (page) {
+      load(parseInt(page, 10) || 1);
+    };
     load(1);
     box.addEventListener("click", function (ev) {
       var btn = ev.target.closest(".comment_submit, .cmt_post");

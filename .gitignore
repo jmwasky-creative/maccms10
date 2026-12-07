@@ -3,6 +3,7 @@
 *.DS_Store
 /vendor
 .env
+*.env
 .tags*
 .swp
 sftp-config*
@@ -19,3 +20,38 @@ node_modules/
 /application/extra/collect_health.php
 /application/data/collect_log/
 /application/data/content_check_log/
+
+# Secrets & local credentials (never push)
+credentials.txt
+*.pem
+id_rsa
+id_rsa.*
+*.sparsebundle
+.env.*
+!.env.example
+!**/.env.example
+!deploy/.env.example
+
+# Live config with secrets — keep examples only
+/application/extra/maccms.php
+/application/database.php
+
+# Runtime / caches / locks
+/runtime/
+*.lock
+/application/extra/timming.php.lock
+
+# Local backups that may contain hashed secrets or old configs
+/backups/
+**/maccms.php.bak*
+**/maccms.php.*bak*
+**/*.bak
+**/AdminAssistantService.php.*.bak
+
+# Deploy-local secrets and tunnel state
+/deploy/.env
+/deploy/credentials.txt
+/deploy/tunnel.log
+/deploy/tunnel.pid
+/deploy/public-url.txt
+/deploy/backups/

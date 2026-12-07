@@ -1,0 +1,40 @@
+# 说明：当前 Mini 上的 docker CLI 没有 compose 插件。
+# 实际用 start.sh / stop.sh 管理。本文件供以后装了 compose 时使用。
+services:
+  maccms:
+    image: maccms10-php:7.4
+    build: .
+    container_name: maccms
+    restart: unless-stopped
+    ports:
+      - "8013:80"
+    volumes:
+      - maccms_html:/var/www/html
+    depends_on:
+      - maccms-db
+    networks:
+      - maccms_net
+  maccms-db:
+    image: mariadb:10.11
+    container_name: maccms-db
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      TZ: Asia/Shanghai
+    volumes:
+      - maccms_mysql:/var/lib/mysql
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    networks:
+      - maccms_net
+networks:
+  maccms_net:
+    name: maccms_net
+volumes:
+  maccms_html:
+    name: maccms_html
+  maccms_mysql:
+    name: maccms_mysql

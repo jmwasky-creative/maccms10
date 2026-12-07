@@ -33,14 +33,18 @@ window.__macNormalizeMaccmsBaseUrl = function () {
     if (typeof maccms === 'undefined') {
         return '';
     }
-    var raw = String(maccms.base_url || '').replace(/\/+$/, '');
-    if (/^https?:\/\/[^\/\s?#]+/i.test(raw)) {
-        maccms.base_url = raw;
-        return raw;
-    }
+    // Always bind API/popup requests to the host the user is actually on.
+    // Default install leaves site_url as www.test.cn; absolute base_url would
+    // make login/register popups request the wrong origin and show "加载失败".
     var sub = String(maccms.path || '').replace(/\/+$/, '');
     var resolved = window.location.protocol + '//' + window.location.host + sub;
     maccms.base_url = resolved;
+    try {
+        maccms.url = window.location.host;
+        if (!maccms.wapurl || maccms.wapurl === 'wap.test.cn' || maccms.wapurl === 'www.test.cn') {
+            maccms.wapurl = window.location.host;
+        }
+    } catch (e) {}
     return resolved;
 };
 window.__macNormalizeMaccmsBaseUrl();

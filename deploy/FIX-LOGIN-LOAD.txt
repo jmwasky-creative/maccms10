@@ -1,0 +1,15 @@
+登录/注册弹层「加载失败」修复记录（2026-12-07 Asia/Shanghai）
+================================================
+根因：site_url 默认 www.test.cn，前端 maccms.base_url 变成 http://www.test.cn，
+登录弹层 MAC.User.Login() 用该地址请求 /index.php/user/ajax_login，
+在公网 HTTPS 隧道下被浏览器拦截/跨域失败，MAC.Pop 错误回调显示「加载失败，请刷新...」。
+
+修复：
+1. template/default/html/public/jsvar.html 的 __macNormalizeMaccmsBaseUrl
+   改为始终用当前 window.location 的 protocol+host（本地与隧道都可用）。
+2. application/extra/maccms.php 的 site_url/site_wapurl 从 www.test.cn/wap.test.cn
+   改为 127.0.0.1:8013。
+
+备份：/Volumes/Work/docker/apps/maccms10/backups/
+注意：运行中的文件在 Docker 卷 maccms_html（容器 /var/www/html），
+不等于宿主机 /Volumes/DockerData/apps/maccms10/html 副本；改配置需 docker cp 进容器。

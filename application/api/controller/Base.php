@@ -10,6 +10,7 @@ class Base extends All
     public function __construct()
     {
         parent::__construct();
+        $this->applyCorsHeaders();
         $this->label_user();
         $config = $GLOBALS['config']['site'];
         $this->assign($config);
@@ -92,6 +93,45 @@ class Base extends All
         $res['url'] = mac_url_search(['wd' => urlencode($wd)], $urlFlag);
 
         return json($res);
+    }
+
+    /**
+     * 可选 CORS 开关（默认关闭）。仅当环境变量 MACCMS_API_CORS_ORIGINS 或
+     * $GLOBALS['config']['api']['cors_origins'] 配置了逗号分隔白名单且命中 HTTP_ORIGIN 时生效。
+     */
+    protected function applyCorsHeaders()
+    {
+        $raw = getenv('MACCMS_API_CORS_ORIGINS');
+        if ($raw === false || trim((string)$raw) === '') {
+            $raw = $GLOBALS['config']['api']['cors_origins'] ?? '';
+        }
+        $raw = trim((string)$raw);
+        if ($raw === '') {
+            return;
+        }
+        $origin = trim((string)($_SERVER['HTTP_ORIGIN'] ?? ''));
+        if ($origin === '' || $origin === '*') {
+            return;
+        }
+        $allowed = array_filter(array_map('trim', explode(',', $raw)), function ($item) {
+            return $item !== '' && $item !== '*';
+        });
+        if (!in_array($origin, $allowed, true)) {
+            return;
+        }
+        if (!headers_sent()) {
+            header('Access-Control-Allow-Origin: ' . $origin);
+            header('Vary: Origin');
+            header('Access-Control-Allow-Credentials: true');
+            header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
+            header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With');
+        }
+        if (strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? '')) === 'OPTIONS') {
+            if (!headers_sent()) {
+                http_response_code(204);
+            }
+            exit;
+        }
     }
 
 }

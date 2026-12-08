@@ -1,0 +1,11 @@
+{% extends "layout/base.twig" %}
+{% import "@shared/components.twig" as c %}
+{% block title %}登录 - {{ maccms.site_name }}{% endblock %}
+{% block page_class %} nm-page-list{% endblock %}
+{% block content %}
+<div class="nm-note nm-auth">
+  <h1>登录</h1>
+  {{ c.login_form(csrf_token|default(''), {class: 'nm-cmt', input_class: 'nm-cmt__input', button_class: 'nm-btn'}) }}
+  <p><a href="{{ mac_url('user/reg') }}">没有账号？注册</a> · <a href="{{ mac_url('user/findpass') }}">忘记密码</a></p>
+</div>
+{% endblock %}

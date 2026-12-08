@@ -1,0 +1,10 @@
+{% set res = mac_gbook({num: 10, paging: true, by: 'id', order: 'desc'}) %}
+<ul class="nm-cmt-list">
+  {% for gb in res.list|default([]) %}
+  <li>
+    <strong>{{ gb.gbook_name|default('游客') }}</strong>
+    <p>{{ gb.gbook_content|default('') }}</p>
+    {% if gb.gbook_reply|default('') %}<p class="nm-reply">回复：{{ gb.gbook_reply }}</p>{% endif %}
+  </li>
+  {% endfor %}
+</ul>

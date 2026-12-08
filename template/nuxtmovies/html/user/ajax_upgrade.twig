@@ -1,0 +1,18 @@
+<div class="nm-upgrade">
+  <h2>升级会员</h2>
+  {% if obj.user_id|default(user.user_id|default(0)) %}
+  <p>当前积分 {{ obj.user_points|default(user.user_points|default(0)) }}</p>
+  {% else %}
+  <p><a href="{{ mac_url('user/login') }}">登录后升级</a></p>
+  {% endif %}
+  {% if group_list|default([])|length > 0 %}
+  <ul class="nm-links">
+    {% for g in group_list %}
+      {% if g.group_id|default(0) > 2 %}
+      <li>{{ g.group_name|default('') }}</li>
+      {% endif %}
+    {% endfor %}
+  </ul>
+  {% endif %}
+  <p><a href="{{ mac_url('user/upgrade') }}">前往升级</a> · <a href="{{ mac_url('user/buy') }}">积分充值</a></p>
+</div>

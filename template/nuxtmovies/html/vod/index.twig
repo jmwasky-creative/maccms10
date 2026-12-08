@@ -1,0 +1,8 @@
+{% extends "layout/base.twig" %}
+{% block title %}全部影片 - {{ maccms.site_name }}{% endblock %}
+{% block page_class %} nm-page-list{% endblock %}
+{% block layout_mod %} list{% endblock %}
+{% block content %}
+{% set nm_page = 'index' %}
+{% include "vod/_catalog.twig" %}
+{% endblock %}

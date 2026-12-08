@@ -1,0 +1,26 @@
+{# 全站功能入口。分类名来自后台，不写死「电影 / 电视剧」。 #}
+{% import "@shared/components.twig" as c %}
+{% if user.user_id|default(0) %}
+<a href="{{ mac_url('user/index') }}">会员中心</a>
+<a href="{{ mac_url('user/upgrade') }}">升级 / 充值</a>
+<a href="{{ mac_url('user/buy') }}">积分充值</a>
+<a href="{{ mac_url('user/favs') }}">我的收藏</a>
+<a href="{{ mac_url('user/plays') }}">播放记录</a>
+<a href="{{ mac_url('user/orders') }}">我的订单</a>
+<a href="{{ mac_url('user/logout') }}">退出</a>
+{% else %}
+<a href="{{ mac_url('user/login') }}">登录</a>
+<a href="{{ mac_url('user/reg') }}">注册</a>
+{% endif %}
+<a href="{{ mac_url('vod/index') }}" data-lang="string_vod">视频</a>
+<a href="{{ mac_url('art/index') }}" data-lang="string_art">小说</a>
+<a href="{{ mac_url('manga/index') }}" data-lang="string_manga">漫画</a>
+<a href="{{ mac_url('actor/index') }}">明星</a>
+<a href="{{ mac_url('topic/index') }}">专题</a>
+<a href="{{ mac_url('label/rank') }}">排行</a>
+<a href="{{ mac_url('live/index') }}">直播</a>
+<a href="{{ mac_url('website/index') }}">网址</a>
+<a href="{{ mac_url('gbook/index') }}">留言</a>
+<a href="{{ mac_url('map/index') }}">地图</a>
+<a href="{{ mac_url('index/ai_chat') }}">问 AI</a>
+{{ c.lang_switch({class: 'nm-lang', item_class: 'nm-lang__a'}) }}

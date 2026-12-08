@@ -1,0 +1,12 @@
+{% extends "layout/base.twig" %}
+{% block title %}{{ obj.type_name|default('分类') }} - {{ maccms.site_name }}{% endblock %}
+{% block page_class %} nm-page-list{% endblock %}
+{% block layout_mod %} list{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ maccms.path_tpl }}page-builder-components/filter_panel/style.css">
+<script src="{{ maccms.path_tpl }}page-builder-components/filter_panel/script.js" defer></script>
+{% endblock %}
+{% block content %}
+{% set nm_page = 'type' %}
+{% include "vod/_catalog.twig" %}
+{% endblock %}

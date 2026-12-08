@@ -1,0 +1,97 @@
+{
+    "template": "actor\/index",
+    "layout": "base",
+    "page_type": "list",
+    "layout_mod": "list",
+    "regions": {
+        "site_header": [
+            {
+                "component": "site_nav",
+                "props": {
+                    "max": 8,
+                    "show_search": true,
+                    "type_ids": []
+                }
+            }
+        ],
+        "hero": [],
+        "channel": [
+            {
+                "component": "channel_strip",
+                "props": {
+                    "compact": true,
+                    "chip_limit": 11,
+                    "show_icons": true,
+                    "show_more": true,
+                    "type_ids": []
+                }
+            }
+        ],
+        "content": [
+            {
+                "component": "section",
+                "props": {
+                    "title": "明星库",
+                    "variant": "plain",
+                    "icon": "fire",
+                    "show_more": false,
+                    "title_key": "string_actor_library"
+                },
+                "slots": {
+                    "body": [
+                        {
+                            "component": "actor_list",
+                            "props": {
+                                "num": 48,
+                                "render": "grid",
+                                "by": "time",
+                                "type": 0,
+                                "paging": true,
+                                "pageurl": "actor\/index"
+                            }
+                        }
+                    ]
+                }
+            },
+            {
+                "component": "sec_heading",
+                "props": {
+                    "title": "本周热门",
+                    "unit": "条",
+                    "title_lang": "string_bzph"
+                }
+            },
+            {
+                "component": "section",
+                "props": {
+                    "title": "",
+                    "variant": "plain"
+                },
+                "slots": {
+                    "body": [
+                        {
+                            "component": "actor_list",
+                            "props": {
+                                "num": 12,
+                                "by": "hits_week"
+                            }
+                        }
+                    ]
+                }
+            }
+        ],
+        "sidebar": [],
+        "footer": [
+            {
+                "component": "site_footer",
+                "props": {
+                    "variant": "default",
+                    "copyright": "",
+                    "show_nav": true,
+                    "show_friends": true,
+                    "logo": ""
+                }
+            }
+        ]
+    }
+}

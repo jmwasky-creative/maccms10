@@ -1,0 +1,61 @@
+{
+    "template": "user\/plays",
+    "layout": "base",
+    "page_type": "member",
+    "layout_mod": "member",
+    "regions": {
+        "site_header": [
+            {
+                "component": "site_nav",
+                "props": {
+                    "max": 8,
+                    "show_search": true,
+                    "type_ids": []
+                }
+            }
+        ],
+        "hero": [],
+        "channel": [],
+        "content": [
+            {
+                "component": "member_shell",
+                "props": {
+                    "active": "plays",
+                    "title": "播放记录",
+                    "show_hub": false,
+                    "require_login": true
+                },
+                "slots": {
+                    "body": [
+                        {
+                            "component": "member_filter_tabs",
+                            "props": {
+                                "preset": "plays",
+                                "active_mid": 0
+                            }
+                        },
+                        {
+                            "component": "plays_list",
+                            "props": {
+                                "show_clear": true
+                            }
+                        }
+                    ]
+                }
+            }
+        ],
+        "sidebar": [],
+        "footer": [
+            {
+                "component": "site_footer",
+                "props": {
+                    "variant": "default",
+                    "copyright": "",
+                    "show_nav": true,
+                    "show_friends": true,
+                    "logo": ""
+                }
+            }
+        ]
+    }
+}

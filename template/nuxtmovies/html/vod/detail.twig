@@ -1,0 +1,85 @@
+{# 影片详情。播放地址、收藏、评论、下载都走 MacCMS。 #}
+{% extends "layout/base.twig" %}
+{% import "@shared/components.twig" as c %}
+{% block title %}{{ obj.vod_name|default('详情') }} - {{ maccms.site_name }}{% endblock %}
+{% block page_class %} nm-page-detail{% endblock %}
+{% block layout_mod %} detail{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ maccms.path_tpl }}page-builder-components/_shared/css/comment.css">
+{% endblock %}
+{% block hero %}
+{% if obj.vod_id|default(0) %}
+  {% set play_url = '' %}
+  {% if obj.vod_play_list|default([])|length > 0 %}
+    {% set play_url = mac_url_vod_play(obj, 'first') %}
+  {% endif %}
+  {% include "components/hero.twig" with {item: obj, link_all: false, play_url: play_url} %}
+{% endif %}
+{% endblock %}
+{% block content %}
+{% if obj.vod_id|default(0) %}
+<article class="nm-detail">
+  <div class="nm-detail__tools">
+    {{ c.fav_button(1, obj.vod_id, {class: 'nm-fav', on_class: 'nm-on'}) }}
+    {% if obj.vod_down_list|default([])|length > 0 %}
+    <a class="nm-btn nm-btn--ghost" href="{{ mac_url_vod_down(obj, 'first') }}">下载</a>
+    {% endif %}
+    {{ c.digg(1, obj.vod_id, obj.vod_up|default(0), obj.vod_down|default(0), {class: 'nm-digg'}) }}
+  </div>
+
+  <dl class="nm-facts">
+    {% if obj.vod_actor|default('') %}<div><dt>主演</dt><dd>{{ obj.vod_actor }}</dd></div>{% endif %}
+    {% if obj.vod_director|default('') %}<div><dt>导演</dt><dd>{{ obj.vod_director }}</dd></div>{% endif %}
+    {% if obj.vod_class|default('') %}<div><dt>类型</dt><dd>{{ obj.vod_class }}</dd></div>{% endif %}
+    {% if obj.vod_lang|default('') %}<div><dt>语言</dt><dd>{{ obj.vod_lang }}</dd></div>{% endif %}
+    {% if obj.vod_remarks|default('') %}<div><dt>备注</dt><dd>{{ obj.vod_remarks }}</dd></div>{% endif %}
+  </dl>
+
+  {% if obj.vod_content|default('') %}
+  <div class="nm-prose">{{ obj.vod_content|raw }}</div>
+  {% endif %}
+
+  {% if obj.vod_play_list|default([])|length > 0 %}
+  <section class="nm-block">
+    <h2>选集</h2>
+    {{ c.episodes(obj, obj.vod_play_list, 'play', param|default({}), {
+      class: 'nm-eps',
+      list_class: 'nm-eps__list',
+      item_class: 'nm-eps__item',
+      active_class: 'nm-on',
+      group_title_class: 'nm-eps__from'
+    }) }}
+  </section>
+  {% endif %}
+
+  {% set rel = mac_vod({num: 12, type: obj.type_id|default(0), not: obj.vod_id, by: 'hits', order: 'desc'}) %}
+  {% include "components/row.twig" with {
+    title: '相关推荐',
+    more_url: obj.type.type_id|default(0) ? mac_url_type(obj.type) : mac_url('vod/index'),
+    list: rel.list|default([]),
+    quiet: true
+  } %}
+
+  <section class="nm-block nm-comments">
+    <h2>评论</h2>
+    {% set cres = mac_comment({num: 10, paging: true, mid: 1, rid: obj.vod_id}) %}
+    {% if cres.list|default([])|length > 0 %}
+    <ul class="nm-cmt-list">
+      {% for cm in cres.list %}
+      <li>
+        <strong>{{ cm.comment_name|default('游客') }}</strong>
+        <p>{{ cm.comment_content|default('') }}</p>
+      </li>
+      {% endfor %}
+    </ul>
+    {{ c.paging(mac_paging(cres), {tag: 'nav', class: 'nm-pager', item_class: 'nm-pager__a', active_class: 'nm-on'}) }}
+    {% endif %}
+    {{ c.comment_form(1, obj.vod_id, csrf_token|default(''), {
+      class: 'nm-cmt',
+      input_class: 'nm-cmt__input',
+      button_class: 'nm-btn'
+    }) }}
+  </section>
+</article>
+{% endif %}
+{% endblock %}

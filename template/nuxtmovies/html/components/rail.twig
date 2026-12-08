@@ -1,0 +1,100 @@
+{# 桌面左侧图标栏 + 手机底栏。分类取 mac_top_types，关站 / 状态页不查库。 #}
+{% macro ico(name) %}
+<svg class="nm-ico__svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+  {% if name == 'home' %}
+  <path d="M4 11.2 12 4l8 7.2"/><path d="M7 10.2V20h10v-9.8"/>
+  {% elseif name == 'film' %}
+  <rect x="3.5" y="4" width="17" height="16" rx="1.6"/><path d="M8 4v16M16 4v16M3.5 9h4.5M3.5 15h4.5M16 9h4.5M16 15h4.5"/>
+  {% elseif name == 'tv' %}
+  <rect x="3" y="6" width="18" height="11" rx="1.6"/><path d="M8 20.5h8M12 17v3.5"/>
+  {% elseif name == 'clapper' %}
+  <path d="M4 10h16v9.5H4z"/><path d="M4 10 7.2 5.5h3.2L8 10M10.2 10l3.2-4.5h3.4L13.6 10"/>
+  {% elseif name == 'search' %}
+  <circle cx="11" cy="11" r="6"/><path d="M15.8 15.8 20 20"/>
+  {% elseif name == 'user' %}
+  <circle cx="12" cy="8" r="3.1"/><path d="M5.2 19.2c1.3-3 3.5-4.4 6.8-4.4s5.5 1.4 6.8 4.4"/>
+  {% else %}
+  <rect x="4" y="4" width="6.2" height="6.2" rx="1.2"/><rect x="13.8" y="4" width="6.2" height="6.2" rx="1.2"/><rect x="4" y="13.8" width="6.2" height="6.2" rx="1.2"/><rect x="13.8" y="13.8" width="6.2" height="6.2" rx="1.2"/>
+  {% endif %}
+</svg>
+{% endmacro %}
+{% import _self as rail %}
+{% set _ca = maccms.controller_action|default('') %}
+{% set _st = maccms.site_status|default(1) %}
+{% set _skip = (_ca == '' or _ca|slice(0, 7) == 'public/' or _st == 0 or _st == '0') %}
+{% if not _skip %}
+  {% set nm_types = mac_top_types(1, 8) %}
+{% else %}
+  {% set nm_types = [] %}
+{% endif %}
+{% set _tid = obj.type_id|default(0) %}
+{% set home_on = _ca == 'index/index' %}
+{% set search_on = _ca == 'vod/search' or _ca == 'vod/search_hub' %}
+{% set user_on = _ca|slice(0, 5) == 'user/' %}
+{% set icons = ['film', 'tv', 'clapper'] %}
+{% set t1 = nm_types|first|default(null) %}
+{% set t2 = nm_types|slice(1, 1)|first|default(null) %}
+
+<div class="nm-desk">
+  <a class="nm-ico{% if home_on %} nm-on{% endif %}" href="{{ maccms.path|default('/') }}" aria-label="首页" data-lang-aria-label="string_home"{% if home_on %} aria-current="page"{% endif %}>
+    {{ rail.ico('home') }}
+  </a>
+  <div class="nm-desk__types">
+    {% for t in nm_types %}
+    <a class="nm-ico{% if _tid == t.type_id and not home_on %} nm-on{% endif %}" href="{{ mac_url_type(t) }}" title="{{ t.type_name|default('') }}" aria-label="{{ t.type_name|default('') }}">
+      {{ rail.ico(cycle(icons, loop.index0)) }}
+    </a>
+    {% endfor %}
+  </div>
+  <div class="nm-desk__gap"></div>
+  <details class="nm-more">
+    <summary class="nm-ico" aria-label="更多" data-lang-aria-label="string_more">{{ rail.ico('grid') }}</summary>
+    <div class="nm-more__panel">{% include "components/more_links.twig" %}</div>
+  </details>
+  {% if user.user_id|default(0) %}
+  <a class="nm-ico{% if user_on %} nm-on{% endif %}" href="{{ mac_url('user/index') }}" aria-label="会员中心" data-lang-aria-label="string_hy">{{ rail.ico('user') }}</a>
+  {% else %}
+  <button type="button" class="nm-ico" data-auth-open="login" aria-label="登录" data-lang-aria-label="string_login">{{ rail.ico('user') }}</button>
+  {% endif %}
+  <a class="nm-ico{% if search_on %} nm-on{% endif %}" href="{{ mac_url('vod/search_hub') }}" aria-label="搜索" data-lang-aria-label="string_search"{% if search_on %} aria-current="page"{% endif %}>
+    {{ rail.ico('search') }}
+  </a>
+</div>
+
+<nav class="nm-tab" aria-label="底部导航">
+  <a class="nm-tab__i{% if home_on %} nm-on{% endif %}" href="{{ maccms.path|default('/') }}"{% if home_on %} aria-current="page"{% endif %}>
+    {{ rail.ico('home') }}<span data-lang="string_home">首页</span>
+  </a>
+  {% if t1 %}
+  <a class="nm-tab__i{% if _tid == t1.type_id and not home_on %} nm-on{% endif %}" href="{{ mac_url_type(t1) }}">
+    {{ rail.ico('film') }}<span>{{ t1.type_name }}</span>
+  </a>
+  {% else %}
+  <a class="nm-tab__i{% if _ca == 'vod/index' %} nm-on{% endif %}" href="{{ mac_url('vod/index') }}">
+    {{ rail.ico('film') }}<span data-lang="string_vod">视频</span>
+  </a>
+  {% endif %}
+  {% if t2 %}
+  <a class="nm-tab__i{% if _tid == t2.type_id and not home_on %} nm-on{% endif %}" href="{{ mac_url_type(t2) }}">
+    {{ rail.ico('tv') }}<span>{{ t2.type_name }}</span>
+  </a>
+  {% else %}
+  {% if user.user_id|default(0) %}
+  <a class="nm-tab__i{% if user_on %} nm-on{% endif %}" href="{{ mac_url('user/index') }}">
+    {{ rail.ico('user') }}<span data-lang="string_hy">会员</span>
+  </a>
+  {% else %}
+  <button type="button" class="nm-tab__i" data-auth-open="login">
+    {{ rail.ico('user') }}<span data-lang="string_hy">会员</span>
+  </button>
+  {% endif %}
+  {% endif %}
+  <a class="nm-tab__i{% if search_on %} nm-on{% endif %}" href="{{ mac_url('vod/search_hub') }}"{% if search_on %} aria-current="page"{% endif %}>
+    {{ rail.ico('search') }}<span data-lang="string_search">搜索</span>
+  </a>
+</nav>
+
+<details class="nm-corner">
+  <summary aria-label="更多" data-lang-aria-label="string_more">{{ rail.ico('grid') }}</summary>
+  <div class="nm-corner__panel">{% include "components/more_links.twig" %}</div>
+</details>

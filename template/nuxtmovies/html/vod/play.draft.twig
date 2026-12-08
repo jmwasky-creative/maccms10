@@ -1,0 +1,24 @@
+{# 播放页。播放器仍是 MacCMS 的 player_data + player_js（vod_player 组件），不换 Plyr。 #}
+{% extends "layout/base.twig" %}
+{% block title %}{{ obj.vod_name|default('播放') }} - {{ maccms.site_name }}{% endblock %}
+{% block page_class %} nm-page-play{% endblock %}
+{% block layout_mod %} play{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ maccms.path_tpl }}page-builder-components/vod_player/style.css">
+<script src="{{ maccms.path_tpl }}page-builder-components/vod_player/script.js" defer></script>
+{% endblock %}
+{% block content %}
+<section class="nm-play">
+  <p class="nm-play__back">
+    <a href="{{ mac_url_vod_detail(obj) }}">{{ obj.vod_name|default('返回详情') }}</a>
+  </p>
+  {% include "page-builder-components/vod_player/template.twig" with {props: {show_episodes: true, show_nav: true}} %}
+</section>
+{% set rel = mac_vod({num: 12, type: obj.type_id|default(0), not: obj.vod_id|default(0), by: 'hits', order: 'desc'}) %}
+{% include "components/row.twig" with {
+  title: '相关推荐',
+  more_url: obj.type.type_id|default(0) ? mac_url_type(obj.type) : mac_url('vod/index'),
+  list: rel.list|default([]),
+  quiet: true
+} %}
+{% endblock %}

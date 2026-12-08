@@ -1,0 +1,56 @@
+{
+    "template": "gbook\/index",
+    "layout": "base",
+    "page_type": "gbook",
+    "layout_mod": "gbook",
+    "regions": {
+        "site_header": [
+            {
+                "component": "site_nav",
+                "props": {
+                    "max": 8,
+                    "show_search": true,
+                    "type_ids": []
+                }
+            }
+        ],
+        "hero": [],
+        "channel": [],
+        "content": [
+            {
+                "component": "sec_heading",
+                "props": {
+                    "title": "留言板",
+                    "unit": "条",
+                    "title_lang": "string_gbook_board"
+                }
+            },
+            {
+                "component": "gbook_form",
+                "props": {
+                    "show_hint": true
+                }
+            },
+            {
+                "component": "gbook_list",
+                "props": {
+                    "num": 20,
+                    "paging": true
+                }
+            }
+        ],
+        "sidebar": [],
+        "footer": [
+            {
+                "component": "site_footer",
+                "props": {
+                    "variant": "default",
+                    "copyright": "",
+                    "show_nav": true,
+                    "show_friends": true,
+                    "logo": ""
+                }
+            }
+        ]
+    }
+}

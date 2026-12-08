@@ -1,0 +1,11 @@
+{% import "@shared/components.twig" as c %}
+{% set href = mac_url_vod_detail(vo) %}
+<article class="nm-card{% if quiet|default(false) %} nm-card--quiet{% endif %}">
+  <a class="nm-card__pic" href="{{ href }}" title="{{ vo.vod_name|default('') }}">
+    {{ c.lazy_img(vo.vod_pic|default(''), vo.vod_name|default(''), {class: 'nm-card__img'}) }}
+  </a>
+  <div class="nm-card__body">
+    <a class="nm-card__name" href="{{ href }}">{{ vo.vod_name|default('') }}</a>
+    {% include "components/stars.twig" with {score: vo.vod_score|default(0), show_num: true} %}
+  </div>
+</article>

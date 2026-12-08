@@ -32,7 +32,7 @@
 | 项 | 决策 |
 |---|---|
 | 形态 | 纯 Web（SPA + PWA），不做原生 App |
-| 工程 | 独立前端工程 `seerr-cms-web`，与 `maccms10` 同级；后端扩展在本仓库内完成 |
+| 工程 | 独立前端目录 `web/`，与后端同在 `maccms10` 仓库内管理 |
 | 技术栈 | React + TypeScript + Vite + React Router + Tailwind CSS + TanStack Query + Zustand |
 | 播放器 | 开源 `xgplayer` + `xgplayer-hls`（`hls.js`），直链 m3u8/mp4，免商业 License |
 | 滑动 | `swiper` 竖屏沉浸流 |
@@ -131,7 +131,7 @@
 ## 7. 实施阶段
 
 1. **后端**：`get_short_feed`、可选 CORS 开关；PHP 语法校验。
-2. **前端底座**：创建 `seerr-cms-web`；Seerr 暗色设计 token；API 适配层与 Mock；三端布局；焦点导航。
+2. **前端底座**：创建 `web/`；Seerr 暗色设计 token；API 适配层与 Mock；三端布局；焦点导航。
 3. **大厅与影院页**：发现、片库、搜索、详情、横屏 `xgplayer` 播放页。
 4. **刷剧与剧场**：单实例 `xgplayer` + `Swiper`；预加载；选集抽屉；4b 为 m3u8 代理兜底。
 5. **账号与上线**：登录、续播、收藏、点赞、PWA、Nginx 部署文档、浏览器实测。

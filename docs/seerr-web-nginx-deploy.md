@@ -1,6 +1,6 @@
-# Seerr Web 前端（`seerr-cms-web`）Nginx 同域部署指南
+# Seerr Web 前端（`web/`）Nginx 同域部署指南
 
-本文档说明如何将独立前端工程 `seerr-cms-web` 的构建产物与 MacCMS10 部署在同一域名下（推荐路径 `/app/`），并给出 HTTPS、混合内容、防盗链 TS 代理与后端配置检查清单。
+本文档说明如何将前端目录 `web/` 的构建产物与 MacCMS10 部署在同一域名下（推荐路径 `/app/`），并给出 HTTPS、混合内容、防盗链 TS 代理与后端配置检查清单。
 
 ---
 
@@ -18,7 +18,7 @@
 
 ## 2. Nginx 同域配置示例
 
-将 `seerr-cms-web` 构建产物（`dist/`）放到站点根目录下的 `/app/`（例如 `/var/www/maccms10/public/app/` 或 `/var/www/maccms10/app/`）。
+将 `web/` 构建产物（`web/dist/`）放到站点根目录下的 `/app/`（例如 `/var/www/maccms10/public/app/` 或 `/var/www/maccms10/app/`）。
 
 关键原则：
 - `/api.php`、`/upload/`、`/static/` 等 MacCMS10 原有路由优先匹配，**不得**被前端 SPA 回退规则覆盖。

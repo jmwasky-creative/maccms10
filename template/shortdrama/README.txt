@@ -32,6 +32,8 @@ Drama titles, blurbs, and category names use the CMS content-language overlay.
 Playback
 --------
 Play pages use the existing player (m3u8/mp4 lines, {$player_data}{$player_js}).
+sd_boot.html loads template/default/asset/js/jquery.js before the theme scripts.
+player.js and dplayer need that $ or the play page stays blank.
 The CMS is not a transcoder. Episode chips, next episode, and resume position
 are in this theme. Watch history is also written to the member play log when
 you are signed in.

@@ -1,0 +1,22 @@
+{% extends "layout/base.twig" %}
+{% block title %}我的资料 - {{ maccms.site_name }}{% endblock %}
+{% block page_class %} nm-page-list{% endblock %}
+{% block content %}
+<div class="nm-note">
+  {% if user.user_id|default(0) %}
+  <h1>{{ user.user_nick_name|default(user.user_name|default('会员')) }}</h1>
+  <dl class="nm-facts">
+    <div><dt>用户名</dt><dd>{{ user.user_name|default('') }}</dd></div>
+    <div><dt>会员组</dt><dd>{{ user.group.group_name|default(user.group_name|default('')) }}</dd></div>
+    <div><dt>积分</dt><dd>{{ user.user_points|default(0) }}</dd></div>
+  </dl>
+  <p>
+    <a class="nm-btn" href="{{ mac_url('user/info') }}">修改资料</a>
+    <a class="nm-btn nm-btn--ghost" href="{{ mac_url('user/upgrade') }}">升级会员</a>
+  </p>
+  {% else %}
+  <h1>请先登录</h1>
+  <p><a class="nm-btn" href="{{ mac_url('user/login') }}">登录</a></p>
+  {% endif %}
+</div>
+{% endblock %}

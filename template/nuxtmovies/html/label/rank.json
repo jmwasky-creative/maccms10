@@ -1,0 +1,47 @@
+{
+    "template": "label\/rank",
+    "layout": "base",
+    "page_type": "rank",
+    "layout_mod": "rank",
+    "regions": {
+        "site_header": [
+            {
+                "component": "site_nav",
+                "props": {
+                    "max": 8,
+                    "show_search": true,
+                    "type_ids": []
+                }
+            }
+        ],
+        "hero": [],
+        "channel": [],
+        "content": [
+            {
+                "component": "sec_heading",
+                "props": {
+                    "title": "排行榜",
+                    "unit": "条",
+                    "title_lang": "string_rank"
+                }
+            },
+            {
+                "component": "rank_theme_boards",
+                "props": []
+            }
+        ],
+        "sidebar": [],
+        "footer": [
+            {
+                "component": "site_footer",
+                "props": {
+                    "variant": "default",
+                    "copyright": "",
+                    "show_nav": true,
+                    "show_friends": true,
+                    "logo": ""
+                }
+            }
+        ]
+    }
+}

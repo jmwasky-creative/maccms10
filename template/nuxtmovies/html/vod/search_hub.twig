@@ -1,0 +1,23 @@
+{% extends "layout/base.twig" %}
+{% import "@shared/components.twig" as c %}
+{% block title %}搜索 - {{ maccms.site_name }}{% endblock %}
+{% block page_class %} nm-page-list{% endblock %}
+{% block layout_mod %} list{% endblock %}
+{% block content %}
+<div class="nm-hub">
+  <h1>搜索</h1>
+  {{ c.search_form({class: 'nm-search nm-search--lg', input_class: 'nm-search__input', button_class: 'nm-search__btn', placeholder: '搜索影片、演员…'}) }}
+  {% set hot = maccms.search_hot|default('') %}
+  {% if hot %}
+  <div class="nm-hot">
+    {% for word in hot|split(',') %}
+      {% set w = word|trim %}
+      {% if w %}<a href="{{ mac_url_vod_search({wd: w}) }}">{{ w }}</a>{% endif %}
+    {% endfor %}
+  </div>
+  {% endif %}
+  <p class="nm-hub__ai"><a href="{{ mac_url('index/ai_chat') }}">问 AI</a></p>
+</div>
+{% set pop = mac_vod({num: 12, by: 'hits', order: 'desc'}) %}
+{% include "components/row.twig" with {title: '热门影片', more_url: mac_url('vod/index'), list: pop.list|default([]), quiet: false} %}
+{% endblock %}

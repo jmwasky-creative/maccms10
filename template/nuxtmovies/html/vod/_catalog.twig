@@ -1,0 +1,67 @@
+{# 影片海报墙。调用前设置 nm_page = type | show | search | index #}
+{% import "@shared/components.twig" as c %}
+{% set page = nm_page|default('type') %}
+{% set by_raw = param.by|default('') %}
+{% set by = (by_raw is iterable) ? '' : (by_raw ~ '')|trim %}
+{% if by == '' %}{% set by = 'time' %}{% endif %}
+{% set order_raw = param.order|default('') %}
+{% set order = (order_raw is iterable) ? '' : (order_raw ~ '')|trim|lower %}
+{% if order != 'asc' and order != 'desc' %}{% set order = 'desc' %}{% endif %}
+{% set wd_raw = param.wd|default('') %}
+{% set wd = (wd_raw is iterable) ? '' : (wd_raw ~ '')|trim %}
+{% set args = {
+  num: 24,
+  paging: true,
+  pageurl: 'vod/' ~ page,
+  by: by,
+  order: order,
+  class: (param.class|default('') is iterable) ? '' : param.class|default(''),
+  area: (param.area|default('') is iterable) ? '' : param.area|default(''),
+  lang: (param.lang|default('') is iterable) ? '' : param.lang|default(''),
+  year: (param.year|default('') is iterable) ? '' : param.year|default(''),
+  letter: (param.letter|default('') is iterable) ? '' : param.letter|default('')
+} %}
+{% if page == 'search' %}
+  {% set args = args|merge({wd: wd, pageurl: 'vod/search'}) %}
+{% elseif page == 'index' %}
+  {% set args = args|merge({type: 0, pageurl: 'vod/index'}) %}
+{% else %}
+  {% set args = args|merge({type: obj.type_id|default(0)}) %}
+{% endif %}
+{% set res = mac_vod(args) %}
+{% set list = res.list|default([]) %}
+{% set pg = mac_paging(res) %}
+
+<div class="nm-catalog">
+  <header class="nm-catalog__head">
+    {% if page == 'search' %}
+      <h1>{% if wd %}搜索「{{ wd }}」{% else %}搜索{% endif %}</h1>
+    {% elseif page == 'index' %}
+      <h1>全部影片</h1>
+    {% else %}
+      <h1>{{ obj.type_name|default('影片') }}</h1>
+    {% endif %}
+    {% if page == 'search' %}
+    <div class="nm-searchbox">
+      {{ c.search_form({value: wd, class: 'nm-search', input_class: 'nm-search__input', button_class: 'nm-search__btn', placeholder: '搜索影片、演员…'}) }}
+    </div>
+    {% endif %}
+  </header>
+
+  {% if page == 'show' or page == 'type' %}
+    {% include "page-builder-components/filter_panel/template.twig" with {props: {preset: 'vod_show'}} %}
+  {% elseif page == 'search' %}
+    {% include "page-builder-components/filter_panel/template.twig" with {props: {preset: 'vod_search'}} %}
+  {% endif %}
+
+  {% if list|length > 0 %}
+  <div class="nm-wall">
+    {% for vo in list %}
+      {% include "components/poster.twig" with {vo: vo, quiet: false} %}
+    {% endfor %}
+  </div>
+  {{ c.paging(pg, {tag: 'nav', class: 'nm-pager', item_class: 'nm-pager__a', active_class: 'nm-on'}) }}
+  {% else %}
+  <p class="nm-empty">{% if page == 'search' and wd == '' %}输入关键词，查找站内影片。{% else %}没有找到相关影片。{% endif %}</p>
+  {% endif %}
+</div>

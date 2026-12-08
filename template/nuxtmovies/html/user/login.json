@@ -1,0 +1,28 @@
+{
+    "template": "user\/login",
+    "layout": "auth",
+    "page_type": "member",
+    "layout_mod": "auth",
+    "regions": {
+        "site_header": [],
+        "hero": [],
+        "channel": [],
+        "content": [
+            {
+                "component": "auth_page",
+                "props": {
+                    "panel": "login",
+                    "expand_invite": true,
+                    "hero_title": "",
+                    "hero_desc": "",
+                    "hero_image": "",
+                    "hero_image_mobile": "",
+                    "show_hero": true,
+                    "layout": "split"
+                }
+            }
+        ],
+        "sidebar": [],
+        "footer": []
+    }
+}

@@ -1,0 +1,57 @@
+{# 影院式主视觉。item 为一条 vod。link_all 时整块链到详情（首页）；否则标题链到详情，可带播放按钮。 #}
+{% set pic = item.vod_pic_slide|default('') %}
+{% if pic == '' %}{% set pic = item.vod_pic|default('') %}{% endif %}
+{% set href = mac_url_vod_detail(item) %}
+{% set blurb = mac_plain_text(item.vod_blurb|default('')) %}
+{% if blurb == '' %}{% set blurb = mac_plain_text(item.vod_content|default('')) %}{% endif %}
+{% set dur_raw = (item.vod_duration|default('')) ~ '' %}
+{% set dur = dur_raw %}
+{% if dur_raw matches '/^[0-9]+$/' %}
+  {% set mins = dur_raw + 0 %}
+  {% set hours = (mins / 60)|round(0, 'floor') %}
+  {% set mins_left = mins - hours * 60 %}
+  {% if hours > 0 %}
+    {% set dur = hours ~ '小时' %}
+    {% if mins_left > 0 %}{% set dur = dur ~ mins_left ~ '分钟' %}{% endif %}
+  {% else %}
+    {% set dur = mins_left ~ '分钟' %}
+  {% endif %}
+{% endif %}
+{% set reviews = item.vod_score_num|default(0) %}
+{% if link_all|default(false) %}
+<a class="nm-hero" href="{{ href }}">
+{% else %}
+<section class="nm-hero">
+{% endif %}
+  {% if pic %}
+  <img class="nm-hero__img" src="{{ mac_url_img(pic) }}" alt="" decoding="async">
+  {% endif %}
+  <div class="nm-hero__shade" aria-hidden="true"></div>
+  <div class="nm-hero__body">
+    {% if link_all|default(false) %}
+    <h1 class="nm-hero__title">{{ item.vod_name|default('') }}</h1>
+    {% else %}
+    <h1 class="nm-hero__title"><a href="{{ href }}">{{ item.vod_name|default('') }}</a></h1>
+    {% endif %}
+    <p class="nm-hero__meta">
+      {% include "components/stars.twig" with {score: item.vod_score|default(0), show_num: true} %}
+      {% if reviews > 0 %}<span class="nm-hero__reviews">{{ reviews }} 人评价</span>{% endif %}
+      {% if item.vod_year|default('') %}<span>{{ item.vod_year }}</span>{% endif %}
+      {% if dur %}<span>{{ dur }}</span>{% endif %}
+      {% if item.vod_area|default('') %}<span>{{ item.vod_area }}</span>{% endif %}
+      {% if item.type.type_name|default('') %}<span>{{ item.type.type_name }}</span>{% endif %}
+    </p>
+    {% if blurb %}
+    <p class="nm-hero__desc">{{ blurb|slice(0, 180) }}{% if blurb|length > 180 %}…{% endif %}</p>
+    {% endif %}
+    {% if play_url|default('') %}
+    <p class="nm-hero__actions">
+      <a class="nm-btn" href="{{ play_url }}" data-lang="string_play">立即播放</a>
+    </p>
+    {% endif %}
+  </div>
+{% if link_all|default(false) %}
+</a>
+{% else %}
+</section>
+{% endif %}

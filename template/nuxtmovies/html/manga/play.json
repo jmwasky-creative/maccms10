@@ -1,0 +1,19 @@
+{
+    "template": "manga\/play",
+    "layout": "base",
+    "page_type": "play",
+    "layout_mod": "solo",
+    "regions": {
+        "site_header": [],
+        "hero": [],
+        "channel": [],
+        "content": [
+            {
+                "component": "manga_player",
+                "props": []
+            }
+        ],
+        "sidebar": [],
+        "footer": []
+    }
+}

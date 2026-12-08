@@ -1,0 +1,45 @@
+{# Nuxt Movies 首页。数据来自 mac_vod / mac_top_types，不是外部片库。 #}
+{% extends "layout/base.twig" %}
+{% set hero_res = mac_vod({num: 1, by: 'hits', order: 'desc'}) %}
+{% set hero = hero_res.list|default([])|first %}
+{% block title %}{{ maccms.site_name }}{% endblock %}
+{% block page_class %} nm-page-home{% endblock %}
+{% block layout_mod %} home{% endblock %}
+{% block hero %}
+{% if hero %}
+  {% include "components/hero.twig" with {item: hero, link_all: true} %}
+{% else %}
+  <section class="nm-hero nm-hero--empty">
+    <div class="nm-hero__body">
+      <h1 class="nm-hero__title">{{ maccms.site_name }}</h1>
+      {% if maccms.site_description|default('') %}
+      <p class="nm-hero__desc">{{ maccms.site_description }}</p>
+      {% endif %}
+    </div>
+  </section>
+{% endif %}
+{% endblock %}
+{% block content %}
+{% set pop_args = {num: 14, by: 'hits', order: 'desc'} %}
+{% if hero %}
+  {% set pop_args = pop_args|merge({not: hero.vod_id|default(0)}) %}
+{% endif %}
+{% set pop = mac_vod(pop_args) %}
+{% include "components/row.twig" with {
+  title: '热门影片',
+  more_url: mac_url('vod/index'),
+  list: pop.list|default([]),
+  quiet: true
+} %}
+{% if maccms.controller_action|default('') != '' %}
+  {% for t in mac_top_types(1, 6) %}
+    {% set row = mac_vod({num: 14, type: t.type_id, by: 'time', order: 'desc'}) %}
+    {% include "components/row.twig" with {
+      title: t.type_name,
+      more_url: mac_url_type(t),
+      list: row.list|default([]),
+      quiet: true
+    } %}
+  {% endfor %}
+{% endif %}
+{% endblock %}

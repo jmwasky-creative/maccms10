@@ -1,0 +1,73 @@
+{
+    "template": "topic\/index",
+    "layout": "base",
+    "page_type": "list",
+    "layout_mod": "list",
+    "regions": {
+        "site_header": [
+            {
+                "component": "site_nav",
+                "props": {
+                    "max": 8,
+                    "show_search": true,
+                    "type_ids": []
+                }
+            }
+        ],
+        "hero": [],
+        "channel": [
+            {
+                "component": "channel_strip",
+                "props": {
+                    "compact": true,
+                    "chip_limit": 11,
+                    "show_icons": true,
+                    "show_more": true,
+                    "type_ids": []
+                }
+            }
+        ],
+        "content": [
+            {
+                "component": "section",
+                "props": {
+                    "title": "专题",
+                    "variant": "plain",
+                    "icon": "collection",
+                    "show_more": false
+                },
+                "slots": {
+                    "body": [
+                        {
+                            "component": "topic_list",
+                            "props": {
+                                "num": 24,
+                                "by": "time",
+                                "order": "desc",
+                                "card": "poster-h",
+                                "ratio": "default",
+                                "render": "grid",
+                                "type": 0,
+                                "paging": true,
+                                "pageurl": "topic\/index"
+                            }
+                        }
+                    ]
+                }
+            }
+        ],
+        "sidebar": [],
+        "footer": [
+            {
+                "component": "site_footer",
+                "props": {
+                    "variant": "default",
+                    "copyright": "",
+                    "show_nav": true,
+                    "show_friends": true,
+                    "logo": ""
+                }
+            }
+        ]
+    }
+}

@@ -1,0 +1,24 @@
+{% extends "layout/base.twig" %}
+{% import "@shared/components.twig" as c %}
+{% block title %}网址搜索 - {{ maccms.site_name }}{% endblock %}
+{% block page_class %} nm-page-list{% endblock %}
+{% block content %}
+{% set wd_raw = param.wd|default('') %}
+{% set wd = (wd_raw is iterable) ? '' : (wd_raw ~ '')|trim %}
+{% set res = mac_website({num: 20, paging: true, wd: wd, by: 'time', order: 'desc'}) %}
+<div class="nm-catalog">
+  <header class="nm-catalog__head">
+    <h1>{% if wd %}网址搜索「{{ wd }}」{% else %}网址搜索{% endif %}</h1>
+  </header>
+  {% if res.list|default([])|length > 0 %}
+  <ul class="nm-links">
+    {% for site in res.list %}
+    <li><a href="{{ mac_url_website_detail(site) }}">{{ site.website_name|default('') }}</a></li>
+    {% endfor %}
+  </ul>
+  {{ c.paging(mac_paging(res), {tag: 'nav', class: 'nm-pager', item_class: 'nm-pager__a', active_class: 'nm-on'}) }}
+  {% else %}
+  <p class="nm-empty">没有找到相关网址。</p>
+  {% endif %}
+</div>
+{% endblock %}

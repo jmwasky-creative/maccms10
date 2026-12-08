@@ -1,0 +1,30 @@
+{
+    "template": "art\/read",
+    "layout": "base",
+    "page_type": "read",
+    "layout_mod": "solo",
+    "regions": {
+        "site_header": [],
+        "hero": [],
+        "channel": [],
+        "content": [
+            {
+                "component": "novel_player",
+                "props": {
+                    "show_settings": true,
+                    "show_share": true,
+                    "show_catalog_btn": true,
+                    "show_fav": true
+                }
+            },
+            {
+                "component": "novel_chapter_catalog",
+                "props": {
+                    "show_chapter_no": true
+                }
+            }
+        ],
+        "sidebar": [],
+        "footer": []
+    }
+}

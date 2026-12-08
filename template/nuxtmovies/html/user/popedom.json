@@ -1,0 +1,51 @@
+{
+    "template": "user\/popedom",
+    "layout": "base",
+    "page_type": "member",
+    "layout_mod": "member",
+    "regions": {
+        "site_header": [
+            {
+                "component": "site_nav",
+                "props": {
+                    "max": 8,
+                    "show_search": true,
+                    "type_ids": []
+                }
+            }
+        ],
+        "hero": [],
+        "channel": [],
+        "content": [
+            {
+                "component": "sec_heading",
+                "props": {
+                    "title": "会员中心",
+                    "unit": "条",
+                    "title_lang": ""
+                }
+            },
+            {
+                "component": "section",
+                "props": {
+                    "variant": "plain",
+                    "title": "",
+                    "more_url": "vod\/index"
+                }
+            }
+        ],
+        "sidebar": [],
+        "footer": [
+            {
+                "component": "site_footer",
+                "props": {
+                    "variant": "default",
+                    "copyright": "",
+                    "show_nav": true,
+                    "show_friends": true,
+                    "logo": ""
+                }
+            }
+        ]
+    }
+}

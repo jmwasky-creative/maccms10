@@ -1,0 +1,12 @@
+{% extends "layout/base.twig" %}
+{% block title %}搜索 - {{ maccms.site_name }}{% endblock %}
+{% block page_class %} nm-page-list{% endblock %}
+{% block layout_mod %} list{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ maccms.path_tpl }}page-builder-components/filter_panel/style.css">
+<script src="{{ maccms.path_tpl }}page-builder-components/filter_panel/script.js" defer></script>
+{% endblock %}
+{% block content %}
+{% set nm_page = 'search' %}
+{% include "vod/_catalog.twig" %}
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "layout/base.twig" %}
+{% block title %}问 AI - {{ maccms.site_name }}{% endblock %}
+{% block page_class %} nm-page-list{% endblock %}
+{% block content %}
+<div class="nm-ai" data-ai-url="{{ mac_url('ajax/ai_chat') }}">
+  <h1>问 AI</h1>
+  <p class="nm-ai__tip">在本站影片、文章和漫画里查找。未登录时站长可能要求先登录。</p>
+  <form class="nm-ai__form" method="post" action="{{ mac_url('ajax/ai_chat') }}">
+    <input type="hidden" name="__token__" value="{{ csrf_token|default('') }}">
+    <input type="hidden" name="mid" value="0">
+    <input type="hidden" name="limit" value="6">
+    <input class="nm-search__input" type="text" name="question" maxlength="800" required placeholder="想找什么？">
+    <button class="nm-btn" type="submit">发送</button>
+  </form>
+  <div class="nm-ai__log" aria-live="polite"></div>
+</div>
+<script src="{{ mac_theme_asset('js/ai-chat.js') }}" defer></script>
+{% endblock %}

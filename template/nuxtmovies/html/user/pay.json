@@ -1,0 +1,52 @@
+{
+    "template": "user\/pay",
+    "layout": "base",
+    "page_type": "member",
+    "layout_mod": "member",
+    "regions": {
+        "site_header": [
+            {
+                "component": "site_nav",
+                "props": {
+                    "max": 8,
+                    "show_search": true,
+                    "type_ids": []
+                }
+            }
+        ],
+        "hero": [],
+        "channel": [],
+        "content": [
+            {
+                "component": "member_shell",
+                "props": {
+                    "active": "orders",
+                    "title": "确认订单",
+                    "show_hub": false,
+                    "require_login": true
+                },
+                "slots": {
+                    "body": [
+                        {
+                            "type": "include",
+                            "path": "page-builder-components\/_shared\/pay_confirm.twig"
+                        }
+                    ]
+                }
+            }
+        ],
+        "sidebar": [],
+        "footer": [
+            {
+                "component": "site_footer",
+                "props": {
+                    "variant": "default",
+                    "copyright": "",
+                    "show_nav": true,
+                    "show_friends": true,
+                    "logo": ""
+                }
+            }
+        ]
+    }
+}

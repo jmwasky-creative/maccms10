@@ -1,0 +1,52 @@
+{
+    "template": "user\/checkin",
+    "layout": "base",
+    "page_type": "member",
+    "layout_mod": "member",
+    "regions": {
+        "site_header": [
+            {
+                "component": "site_nav",
+                "props": {
+                    "max": 8,
+                    "show_search": true,
+                    "type_ids": []
+                }
+            }
+        ],
+        "hero": [],
+        "channel": [],
+        "content": [
+            {
+                "component": "member_shell",
+                "props": {
+                    "active": "checkin",
+                    "title": "每日签到",
+                    "show_hub": false,
+                    "require_login": true
+                },
+                "slots": {
+                    "body": [
+                        {
+                            "component": "user_checkin_panel",
+                            "props": []
+                        }
+                    ]
+                }
+            }
+        ],
+        "sidebar": [],
+        "footer": [
+            {
+                "component": "site_footer",
+                "props": {
+                    "variant": "default",
+                    "copyright": "",
+                    "show_nav": true,
+                    "show_friends": true,
+                    "logo": ""
+                }
+            }
+        ]
+    }
+}

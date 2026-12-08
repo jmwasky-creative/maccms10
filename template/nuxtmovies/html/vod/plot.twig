@@ -1,0 +1,20 @@
+{% extends "layout/base.twig" %}
+{% block title %}{{ obj.vod_name|default('') }} 分集剧情 - {{ maccms.site_name }}{% endblock %}
+{% block page_class %} nm-page-detail{% endblock %}
+{% block content %}
+<article class="nm-note">
+  <h1><a href="{{ mac_url_vod_detail(obj) }}">{{ obj.vod_name|default('') }}</a> 分集剧情</h1>
+  {% if obj.vod_plot_list|default([])|length > 0 %}
+  <ol class="nm-plot">
+    {% for plot in obj.vod_plot_list %}
+    <li>
+      <a href="{{ mac_url_plot_detail(obj, {page: loop.index}) }}">{{ plot.name|default('第' ~ loop.index ~ '集') }}</a>
+      <p>{{ mac_substring(mac_filter_html(plot.detail|default('')), 120) }}</p>
+    </li>
+    {% endfor %}
+  </ol>
+  {% else %}
+  <p class="nm-empty">暂无分集剧情。</p>
+  {% endif %}
+</article>
+{% endblock %}

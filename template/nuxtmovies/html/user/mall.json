@@ -1,0 +1,52 @@
+{
+    "template": "user\/mall",
+    "layout": "base",
+    "page_type": "member",
+    "layout_mod": "member",
+    "regions": {
+        "site_header": [
+            {
+                "component": "site_nav",
+                "props": {
+                    "max": 8,
+                    "show_search": true,
+                    "type_ids": []
+                }
+            }
+        ],
+        "hero": [],
+        "channel": [],
+        "content": [
+            {
+                "component": "member_shell",
+                "props": {
+                    "active": "mall",
+                    "title": "金币商城",
+                    "show_hub": false,
+                    "require_login": true
+                },
+                "slots": {
+                    "body": [
+                        {
+                            "component": "user_mall_panel",
+                            "props": []
+                        }
+                    ]
+                }
+            }
+        ],
+        "sidebar": [],
+        "footer": [
+            {
+                "component": "site_footer",
+                "props": {
+                    "variant": "default",
+                    "copyright": "",
+                    "show_nav": true,
+                    "show_friends": true,
+                    "logo": ""
+                }
+            }
+        ]
+    }
+}

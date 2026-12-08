@@ -1,0 +1,18 @@
+{% extends "layout/base.twig" %}
+{% block title %}最近更新 - {{ maccms.site_name }}{% endblock %}
+{% block page_class %} nm-page-list{% endblock %}
+{% block content %}
+{% set res = mac_vod({num: 36, by: 'time', order: 'desc'}) %}
+<div class="nm-catalog">
+  <header class="nm-catalog__head"><h1>最近更新</h1></header>
+  {% if res.list|default([])|length > 0 %}
+  <div class="nm-wall">
+    {% for vo in res.list %}
+      {% include "components/poster.twig" with {vo: vo, quiet: false} %}
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="nm-empty">暂无更新。</p>
+  {% endif %}
+</div>
+{% endblock %}

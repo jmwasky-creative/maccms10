@@ -1,0 +1,15 @@
+{# score：MacCMS 评分，0–10。五颗星 = score / 2。 #}
+{% set sc = (score|default(0) ~ '') + 0 %}
+{% if sc < 0 %}{% set sc = 0 %}{% endif %}
+{% if sc > 10 %}{% set sc = 10 %}{% endif %}
+{% set filled = (sc / 2)|round(0, 'common') %}
+{% if filled > 5 %}{% set filled = 5 %}{% endif %}
+{% set shown = (sc == (sc|round(0, 'floor'))) ? (sc|round(0, 'floor')) : (sc|round(1, 'common')) %}
+<span class="nm-stars" aria-label="评分 {{ shown }}">
+  {% for i in 1..5 %}
+  <svg class="nm-star{% if i <= filled %} is-on{% endif %}" viewBox="0 0 20 20" aria-hidden="true">
+    <path d="M10 1.7l2.2 4.6 5 .7-3.6 3.5.9 5.1L10 13.4 5.5 15.6l.9-5.1L2.8 7l5-.7L10 1.7z"/>
+  </svg>
+  {% endfor %}
+  {% if show_num|default(false) %}<span class="nm-stars__num">{{ shown }}</span>{% endif %}
+</span>

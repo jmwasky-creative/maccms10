@@ -1,0 +1,74 @@
+{
+    "template": "manga\/type",
+    "layout": "base",
+    "page_type": "list",
+    "layout_mod": "list",
+    "regions": {
+        "site_header": [
+            {
+                "component": "site_nav",
+                "props": {
+                    "max": 8,
+                    "show_search": true,
+                    "type_ids": []
+                }
+            }
+        ],
+        "hero": [],
+        "channel": [
+            {
+                "component": "channel_strip",
+                "props": {
+                    "compact": true,
+                    "chip_limit": 11,
+                    "show_icons": true,
+                    "show_more": true,
+                    "type_ids": []
+                }
+            }
+        ],
+        "content": [
+            {
+                "component": "section",
+                "props": {
+                    "title": "分类内容",
+                    "variant": "plain",
+                    "icon": "book",
+                    "more_url": "manga\/index",
+                    "title_mode": "type_name"
+                },
+                "slots": {
+                    "body": [
+                        {
+                            "component": "manga_list",
+                            "props": {
+                                "num": 24,
+                                "by": "time",
+                                "order": "desc",
+                                "type": "current",
+                                "render": "grid",
+                                "card": "poster-v",
+                                "ratio": "default",
+                                "paging": true,
+                                "pageurl": "manga\/type"
+                            }
+                        }
+                    ]
+                }
+            }
+        ],
+        "sidebar": [],
+        "footer": [
+            {
+                "component": "site_footer",
+                "props": {
+                    "variant": "default",
+                    "copyright": "",
+                    "show_nav": true,
+                    "show_friends": true,
+                    "logo": ""
+                }
+            }
+        ]
+    }
+}

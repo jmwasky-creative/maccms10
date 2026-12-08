@@ -1,0 +1,13 @@
+{% extends "layout/base.twig" %}
+{% block title %}{{ obj.vod_name|default('版权提示') }} - {{ maccms.site_name }}{% endblock %}
+{% block page_class %} nm-page-list{% endblock %}
+{% block content %}
+<div class="nm-note">
+  <h1>{{ obj.vod_name|default('') }}</h1>
+  <p>应版权方要求，本片相关资源已关闭。</p>
+  {% if obj.vod_jumpurl|default('') %}
+  <p><a class="nm-btn" href="{{ obj.vod_jumpurl }}">前往观看</a></p>
+  {% endif %}
+  <p><a href="{{ maccms.path|default('/') }}">回首页</a></p>
+</div>
+{% endblock %}

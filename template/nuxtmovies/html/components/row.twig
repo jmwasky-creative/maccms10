@@ -1,0 +1,15 @@
+{% if list|default([])|length > 0 %}
+<section class="nm-sec">
+  <div class="nm-sec__head">
+    <h2 class="nm-sec__title">{{ title|default('') }}</h2>
+    {% if more_url|default('') %}
+    <a class="nm-sec__more" href="{{ more_url }}">查看更多</a>
+    {% endif %}
+  </div>
+  <div class="nm-row{% if wall|default(false) %} nm-row--wall{% endif %}">
+    {% for vo in list %}
+      {% include "components/poster.twig" with {vo: vo, quiet: quiet|default(false)} %}
+    {% endfor %}
+  </div>
+</section>
+{% endif %}

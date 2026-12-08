@@ -1,0 +1,24 @@
+{php}$sd_tab='me'; $sd_back=url('user/index'); $sd_headkey='login';{/php}
+<!DOCTYPE html>
+<html lang="{$content_lang|default='en-us'}">
+<head>
+{include file="public/sd_boot"}
+</head>
+<body class="sd-app-body">
+<div class="sd-app">
+{include file="public/sd_top"}
+<main class="sd-main">
+  <form class="sd-form" id="sd-login" action="{$maccms.path}api.php/user/login_or_register" data-next="{:url('user/index')}" method="post">
+    <p class="sd-muted">{$sd.newAccount}</p>
+    <label class="sd-field">{$sd.account}<input name="user_name" autocomplete="username" required></label>
+    <label class="sd-field">{$sd.password}<input name="user_pwd" type="password" autocomplete="current-password" required></label>
+    <label class="sd-field">{$sd.invite}<input name="invite_code" autocomplete="off"></label>
+    <p class="err" id="sd-login-err"></p>
+    <button class="sd-btn" type="submit">{$sd.login}</button>
+    <a href="{:url('user/findpass')}">{$sd.findpass}</a>
+  </form>
+</main>
+{include file="public/sd_tab"}
+</div>
+</body>
+</html>

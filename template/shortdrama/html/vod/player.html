@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{include file="public/sd_boot"}
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Noto Sans SC","Microsoft JhengHei",sans-serif}.MacPlayer,iframe,video{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}.sd-try-gate{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;padding:24px 16px;background:rgba(0,0,0,.82)}.sd-try-gate a{color:#fff}</style>
+</head>
+<body>
+{$player_data}{$player_js}
+{if condition="$popedom.code gt 1"}
+<div id="sd-try-end" hidden>
+  <div class="sd-try-gate">
+    <p>{$sd.vipToWatch}{if condition="$popedom.trysee gt 0"} · {$popedom.trysee}{/if}</p>
+    <p>
+      {if condition="$user.user_id elt 0"}<a href="{:url('user/login')}" target="_top">{$sd.login}</a> · {/if}
+      <a href="{:url('user/upgrade')}" target="_top">{$sd.vip}</a>
+      · <a href="{:url('user/buy')}" target="_top">{$sd.recharge}</a>
+    </p>
+  </div>
+</div>
+<script>
+(function () {
+  var minutes = {:intval(isset($popedom['trysee']) ? $popedom['trysee'] : 0)};
+  var limit = minutes * 60;
+  var ended = false;
+  function pauseAll() {
+    var nodes = document.querySelectorAll("video");
+    Array.prototype.forEach.call(nodes, function (video) {
+      try { video.pause(); } catch (e) {}
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("iframe"), function (frame) {
+      try {
+        if (!frame.contentDocument) return;
+        Array.prototype.forEach.call(frame.contentDocument.querySelectorAll("video"), function (video) {
+          try { video.pause(); } catch (e2) {}
+        });
+      } catch (e3) {}
+    });
+  }
+  function endTrysee() {
+    if (ended) return;
+    ended = true;
+    pauseAll();
+    var gate = document.getElementById("sd-try-end");
+    var box = document.querySelector(".MacPlayer") || document.body;
+    if (gate && box) box.innerHTML = gate.innerHTML;
+  }
+  function hook(video) {
+    if (!video || video.getAttribute("data-sd-try")) return;
+    video.setAttribute("data-sd-try", "1");
+    video.addEventListener("timeupdate", function () {
+      if (video.currentTime >= limit) {
+        try { video.pause(); } catch (e) {}
+        endTrysee();
+      }
+    });
+    video.addEventListener("seeking", function () {
+      if (video.currentTime >= limit) {
+        try { video.currentTime = Math.max(0, limit - 1); video.pause(); } catch (e) {}
+        endTrysee();
+      }
+    });
+  }
+  function scan() {
+    Array.prototype.forEach.call(document.querySelectorAll("video"), hook);
+    Array.prototype.forEach.call(document.querySelectorAll("iframe"), function (frame) {
+      try {
+        if (!frame.contentDocument) return;
+        Array.prototype.forEach.call(frame.contentDocument.querySelectorAll("video"), hook);
+      } catch (e) {}
+    });
+  }
+  var tries = 0;
+  var timer = setInterval(function () {
+    if (ended || ++tries > 80) { clearInterval(timer); return; }
+    scan();
+  }, 500);
+  window.setTimeout(endTrysee, Math.max(0, limit) * 1000);
+})();
+</script>
+{/if}
+</body>
+</html>

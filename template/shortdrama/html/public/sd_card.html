@@ -1,0 +1,7 @@
+<a class="sd-card" href="{:mac_url_vod_play($vo,['sid'=>1,'nid'=>1])}">
+  <span class="sd-poster">
+    <img src="{:mac_url_img($vo.vod_pic)}" alt="{$vo.vod_name}">
+    {if condition="$vo.vod_remarks neq ''"}<em class="sd-badge">{$vo.vod_remarks}</em>{/if}
+  </span>
+  <h3>{$vo.vod_name}</h3>
+</a>

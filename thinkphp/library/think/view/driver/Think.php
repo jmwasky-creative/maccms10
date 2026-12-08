@@ -62,7 +62,10 @@ class Think
             // 获取模板文件名
             $template = $this->parseTemplate($template);
         }
-        return is_file($template);
+        if (is_file($template)) {
+            return true;
+        }
+        return is_file($this->fallbackTemplate($template));
     }
 
     /**
@@ -78,6 +81,9 @@ class Think
         if ('' == pathinfo($template, PATHINFO_EXTENSION)) {
             // 获取模板文件名
             $template = $this->parseTemplate($template);
+        }
+        if (!is_file($template)) {
+            $template = $this->fallbackTemplate($template);
         }
         // 模板不存在 抛出异常
         if (!is_file($template)) {
@@ -146,6 +152,23 @@ class Think
             $template = str_replace(['/', ':'], $depr, substr($template, 1));
         }
         return $path . ltrim($template, '/') . '.' . ltrim($this->config['view_suffix'], '.');
+    }
+
+    /**
+     * 子主題缺檔時回落到 template.parent_view_path（info.ini 的 parent）。
+     * 未設定父主題時原樣返回，存量主題行為不變。
+     *
+     * @param string $template
+     * @return string
+     */
+    private function fallbackTemplate($template)
+    {
+        $parent = isset($this->config['parent_view_path']) ? (string) $this->config['parent_view_path'] : '';
+        $view = isset($this->config['view_path']) ? (string) $this->config['view_path'] : '';
+        if ($parent === '' || $view === '' || !is_string($template)) {
+            return $template;
+        }
+        return \app\common\view\ThemeFallback::fallbackFile($template, $view, $parent);
     }
 
     /**

@@ -1,0 +1,23 @@
+{php}$sd_tab='home'; $sd_back=$maccms['path']; $sd_heading=''; $sd_pageurl='vod/index';{/php}
+<!DOCTYPE html>
+<html lang="{$content_lang|default='en-us'}">
+<head>
+{include file="public/sd_boot"}
+</head>
+<body class="sd-app-body">
+<div class="sd-app">
+{include file="public/sd_top"}
+<main class="sd-main">
+  <h1 class="sd-h" style="margin-top:4px"><span>{$sd.allDramas}</span></h1>
+  <div class="sd-grid">
+    {maccms:vod num="18" paging="yes" half="3" pageurl="vod/index" type="all" order="desc" by="time" id="vo"}
+    {include file="public/sd_card"}
+    {/maccms:vod}
+  </div>
+  {if condition="empty($__PAGING__.record_total)"}<p class="sd-empty">{$sd.empty}</p>{/if}
+  {include file="public/sd_paging"}
+</main>
+{include file="public/sd_tab"}
+</div>
+</body>
+</html>

@@ -1,0 +1,45 @@
+{php}$sd_tab='me'; $sd_back=$maccms['path']; $sd_headkey='me';{/php}
+<!DOCTYPE html>
+<html lang="{$content_lang|default='en-us'}">
+<head>
+{include file="public/sd_boot"}
+</head>
+<body class="sd-app-body">
+<div class="sd-app">
+{include file="public/sd_top"}
+<main class="sd-main">
+  {if condition="$user.user_id gt 0"}
+  <section class="sd-user-card">
+    <strong>{$user.user_name}</strong>
+    <p class="sd-muted">{if condition="!empty($user.group.group_name)"}{$user.group.group_name}{elseif condition="$user.vip_nav eq 1" /}VIP{else/}{$sd.guest}{/if}</p>
+    <p>{$sd.balance}: <strong>{$user.user_points|default='0'}</strong></p>
+    <div class="sd-btn-row">
+      <a class="sd-btn" href="{:url('user/upgrade')}">{$sd.vip}</a>
+      <a class="sd-btn-ghost" href="{:url('user/buy')}">{$sd.recharge}</a>
+    </div>
+  </section>
+  {else/}
+  <section class="sd-user-card">
+    <strong>{$sd.guest}</strong>
+    <p class="sd-muted">{$sd.newAccount}</p>
+    <a class="sd-btn" href="{:url('user/login')}">{$sd.login}</a>
+  </section>
+  {/if}
+  <nav class="sd-menu">
+    <a href="{:url('user/plays')}">{$sd.history}</a>
+    <a href="{:url('user/favs')}">{$sd.favorites}</a>
+    <a href="{:url('user/orders')}">{$sd.orders}</a>
+    <a href="{:url('user/plog')}">{$sd.pointLog}</a>
+    <a href="{:url('user/checkin')}">{$sd.checkin}</a>
+    <a href="{:url('user/invite')}">{$sd.invite}</a>
+    <a href="{:url('user/mall')}">{$sd.mall}</a>
+    <a href="{:mac_url('label/rank')}">{$sd.rank}</a>
+    <a href="{:mac_url('topic/index')}">{$sd.topics}</a>
+    <a href="{:url('user/info')}">{$sd.profile}</a>
+    {if condition="$user.user_id gt 0"}<a href="{:url('user/logout')}">{$sd.logout}</a>{/if}
+  </nav>
+</main>
+{include file="public/sd_tab"}
+</div>
+</body>
+</html>

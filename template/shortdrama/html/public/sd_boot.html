@@ -1,0 +1,36 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07080d">
+<title>{if condition="!empty($sd_title)"}{$sd_title} - {/if}{$maccms.site_name}</title>
+<link rel="stylesheet" href="{$maccms.path}template/shortdrama/skin/sd.css?v=1">
+{include file="public/sd_i18n"}
+<script>
+var maccms = {
+    "path": (function(){var p="{$maccms.path}".replace(/\/+$/,''); return (p==='/'||p==='') ? '' : p;})(),
+    "path_assets": "{$maccms.path}",
+    "base_url": "{$maccms.http_type}{$maccms.site_url}",
+    "path_tpl": "{$maccms.path_tpl}",
+    "mid": "{$maccms['mid']}",
+    "aid": "{$maccms['aid']}",
+    "url": "{$maccms['site_url']}",
+    "wapurl": "{$maccms['site_wapurl']}",
+    "mob_status": "{$maccms['mob_status']}",
+    "site_name": {:json_encode(isset($maccms['site_name']) ? (string)$maccms['site_name'] : '', JSON_UNESCAPED_UNICODE)}
+};
+maccms.csrfToken = "{$csrf_token}";
+window.__macNormalizeMaccmsBaseUrl = function () {
+    if (typeof maccms === 'undefined') return '';
+    var sub = String(maccms.path || '').replace(/\/+$/, '');
+    var resolved = window.location.protocol + '//' + window.location.host + sub;
+    maccms.base_url = resolved;
+    try {
+        maccms.url = window.location.host;
+        if (!maccms.wapurl || maccms.wapurl === 'wap.test.cn' || maccms.wapurl === 'www.test.cn') {
+            maccms.wapurl = window.location.host;
+        }
+    } catch (e) {}
+    return resolved;
+};
+window.__macNormalizeMaccmsBaseUrl();
+</script>
+<script defer src="{$maccms.path}template/shortdrama/skin/sd.js?v=2"></script>

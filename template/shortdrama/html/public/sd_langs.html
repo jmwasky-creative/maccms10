@@ -1,0 +1,11 @@
+<div class="sd-langs">
+{if condition="!empty($content_lang_list)"}
+{volist name="content_lang_list" id="lg"}
+<button type="button" data-sd-lang="{$lg}" class="{if condition="$content_lang eq $lg"}is-on{/if}">{if condition="$lg eq 'en-us'"}EN{elseif condition="$lg eq 'zh-cn'"}简{elseif condition="$lg eq 'zh-tw'"}繁{else/}{$lg}{/if}</button>
+{/volist}
+{else/}
+<button type="button" data-sd-lang="en-us" class="{if condition="$content_lang eq 'en-us'"}is-on{/if}">EN</button>
+<button type="button" data-sd-lang="zh-cn" class="{if condition="$content_lang eq 'zh-cn'"}is-on{/if}">简</button>
+<button type="button" data-sd-lang="zh-tw" class="{if condition="$content_lang eq 'zh-tw'"}is-on{/if}">繁</button>
+{/if}
+</div>

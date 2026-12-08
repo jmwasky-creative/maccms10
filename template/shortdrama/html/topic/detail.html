@@ -1,0 +1,28 @@
+{php}$sd_tab='topics'; $sd_back=mac_url('topic/index'); $sd_heading='';{/php}
+<!DOCTYPE html>
+<html lang="{$content_lang|default='en-us'}">
+<head>
+{include file="public/sd_boot"}
+</head>
+<body class="sd-app-body">
+<div class="sd-app">
+{include file="public/sd_top"}
+<main class="sd-main">
+  {if condition="$obj.topic_pic neq ''"}
+  <img src="{:mac_url_img($obj.topic_pic)}" alt="{$obj.topic_name}" style="width:100%;border-radius:14px;aspect-ratio:16/9;object-fit:cover">
+  {/if}
+  <h1>{$obj.topic_name}</h1>
+  <p class="sd-blurb">{$obj.topic_blurb}</p>
+  {if condition="$obj.topic_content neq ''"}<p class="sd-blurb">{$obj.topic_content|mac_filter_html}</p>{/if}
+  {if condition="$obj.topic_rel_vod neq ''"}
+  <div class="sd-grid">
+    {maccms:vod num="30" paging="no" ids="'.$obj['topic_rel_vod'].'" order="desc" by="time" id="vo"}
+    {include file="public/sd_card"}
+    {/maccms:vod}
+  </div>
+  {/if}
+</main>
+{include file="public/sd_tab"}
+</div>
+</body>
+</html>

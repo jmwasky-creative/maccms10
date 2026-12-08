@@ -1,0 +1,66 @@
+{php}$sd_tab='home'; $sd_back=''; $sd_heading='';{/php}
+<!DOCTYPE html>
+<html lang="{$content_lang|default='en-us'}">
+<head>
+{include file="public/sd_boot"}
+</head>
+<body class="sd-app-body">
+<div class="sd-app">
+{include file="public/sd_top"}
+<main class="sd-main">
+  <div class="sd-chips">
+    <a class="sd-chip is-on" href="{$maccms.path}">{$sd.home}</a>
+    {maccms:type ids="parent" mid="1" order="asc" by="sort" id="nav" num="12"}
+    <a class="sd-chip" href="{:mac_url_type($nav)}">{$nav.type_name}</a>
+    {/maccms:type}
+  </div>
+
+  <section id="sd-continue" class="sd-continue" hidden>
+    <div class="sd-h"><h2>{$sd.continue}</h2><a href="{:url('user/plays')}">{$sd.history}</a></div>
+    <div class="sd-row"></div>
+  </section>
+
+  {maccms:vod num="1" paging="no" order="desc" by="time" id="hero"}
+  <section class="sd-hero">
+    <a class="sd-poster" href="{:mac_url_vod_play($hero,['sid'=>1,'nid'=>1])}"><img src="{:mac_url_img($hero.vod_pic)}" alt="{$hero.vod_name}"></a>
+    <div>
+      <div class="sd-kicker">{$sd.latest}</div>
+      <h2>{$hero.vod_name}</h2>
+      <p>{$hero.vod_blurb}</p>
+      <a class="sd-btn" href="{:mac_url_vod_play($hero,['sid'=>1,'nid'=>1])}">{$sd.playNow}</a>
+    </div>
+  </section>
+  {/maccms:vod}
+
+  <div class="sd-h"><h2>{$sd.trending}</h2><a href="{:mac_url('label/rank')}">{$sd.rank}</a></div>
+  <div class="sd-row">
+    {maccms:vod num="12" paging="no" order="desc" by="hits_week" id="vo"}
+    {include file="public/sd_card"}
+    {/maccms:vod}
+  </div>
+
+  <div class="sd-h"><h2>{$sd.topics}</h2><a href="{:mac_url('topic/index')}">{$sd.more}</a></div>
+  <div class="sd-row">
+    {maccms:topic num="8" paging="no" order="desc" by="time" id="topic"}
+    <a class="sd-topic" href="{:mac_url_topic_detail($topic)}">
+      <span class="sd-cover">{if condition="$topic.topic_pic neq ''"}<img src="{:mac_url_img($topic.topic_pic)}" alt="{$topic.topic_name}">{/if}</span>
+      <h3>{$topic.topic_name}</h3>
+    </a>
+    {/maccms:topic}
+  </div>
+
+  {maccms:type ids="parent" mid="1" order="asc" by="sort" id="tp" num="8"}
+  <section>
+    <div class="sd-h"><h2>{$tp.type_name}</h2><a href="{:mac_url_type($tp)}">{$sd.more}</a></div>
+    <div class="sd-row">
+      {maccms:vod num="10" paging="no" type="'.$tp['type_id'].'" order="desc" by="time" id="vo"}
+      {include file="public/sd_card"}
+      {/maccms:vod}
+    </div>
+  </section>
+  {/maccms:type}
+</main>
+{include file="public/sd_tab"}
+</div>
+</body>
+</html>

@@ -1,0 +1,29 @@
+{php}if (!isset($sd_pageurl) || $sd_pageurl==='') { $sd_pageurl = 'vod/type'; }{/php}
+<!DOCTYPE html>
+<html lang="{$content_lang|default='en-us'}">
+<head>
+{include file="public/sd_boot"}
+</head>
+<body class="sd-app-body">
+<div class="sd-app">
+{include file="public/sd_top"}
+<main class="sd-main">
+  <h1 class="sd-h" style="margin-top:4px"><span>{$obj.type_name|default=$sd.allDramas}</span></h1>
+  <div class="sd-chips">
+    <a class="sd-chip {if condition="$obj.type_pid eq 0"}is-on{/if}" href="{:mac_url_type($obj)}">{$obj.type_name}</a>
+    {maccms:type parent="'.$obj['type_id'].'" mid="1" order="asc" by="sort" id="sub" num="30"}
+    <a class="sd-chip" href="{:mac_url_type($sub)}">{$sub.type_name}</a>
+    {/maccms:type}
+  </div>
+  <div class="sd-grid">
+    {maccms:vod num="18" paging="yes" half="3" pageurl="'.$sd_pageurl.'" type="current" order="desc" by="time" id="vo"}
+    {include file="public/sd_card"}
+    {/maccms:vod}
+  </div>
+  {if condition="empty($__PAGING__.record_total)"}<p class="sd-empty">{$sd.empty}</p>{/if}
+  {include file="public/sd_paging"}
+</main>
+{include file="public/sd_tab"}
+</div>
+</body>
+</html>

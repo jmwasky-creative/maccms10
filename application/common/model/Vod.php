@@ -661,6 +661,8 @@ class Vod extends Base {
         }
         // 缓存里的 type/type_1 是建缓存时的快照，按当前分类缓存重挂（见 Base::refreshTypeRelation()）
         $res = $this->refreshListTypeRelation($res);
+        // 列表缓存不分语言。译文在读缓存之后套上，避免一种语言烘进缓存串给其它语言。
+        $res = $this->langOverlayVodList($res);
         $res['pageurl'] = $pageurl;
         $res['half'] = $half;
 
@@ -689,6 +691,54 @@ class Vod extends Base {
             ELSE NULL
         END)";
         return "{$expr} IS NULL, {$expr} {$order}";
+    }
+
+    /**
+     * 列表卡片上的展示字段按当前内容语言覆盖。
+     * 默认语言、未启用内容语言、或本页没有译文时原样返回。
+     * type_en 不在可翻译字段里，URL slug 不会被改写。
+     */
+    protected function langOverlayVodList($res)
+    {
+        if (empty($res['list']) || !is_array($res['list'])) {
+            return $res;
+        }
+        $lang = \app\common\model\ContentLang::getCurrent();
+        if ($lang === '' || $lang === mac_content_lang_default() || !in_array($lang, mac_content_lang_allow_list(), true)) {
+            return $res;
+        }
+        $ids = [];
+        foreach ($res['list'] as $row) {
+            if (!empty($row['vod_id'])) {
+                $ids[] = (int) $row['vod_id'];
+            }
+        }
+        if (!$ids) {
+            return $res;
+        }
+        try {
+            $map = model('ContentLang')->getFieldsMap('vod', $lang, $ids);
+        } catch (\Exception $e) {
+            return $res;
+        }
+        if (empty($map)) {
+            return $res;
+        }
+        $fields = mac_content_lang_fields('vod');
+        foreach ($res['list'] as $k => $row) {
+            $id = isset($row['vod_id']) ? (int) $row['vod_id'] : 0;
+            if ($id < 1 || empty($map[$id]) || !is_array($map[$id])) {
+                continue;
+            }
+            foreach ($fields as $f) {
+                if (!isset($map[$id][$f]) || $map[$id][$f] === '' || $map[$id][$f] === null) {
+                    continue;
+                }
+                $row[$f] = $map[$id][$f];
+            }
+            $res['list'][$k] = $row;
+        }
+        return $res;
     }
 
     public function infoData($where,$field='*',$cache=0)

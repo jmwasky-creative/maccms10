@@ -1063,7 +1063,14 @@ class Template
             } else {
                 $path = isset($module) ? APP_PATH . $module . DS . basename($this->config['view_path']) . DS : $this->config['view_path'];
             }
-            $template = realpath($path . $template . '.' . ltrim($this->config['view_suffix'], '.'));
+            $relative = str_replace('\\', '/', $template . '.' . ltrim($this->config['view_suffix'], '.'));
+            $parent = isset($this->config['parent_view_path']) ? (string) $this->config['parent_view_path'] : '';
+            $located = \app\common\view\ThemeFallback::locateRelative($path, $parent, $relative);
+            if ($located) {
+                $this->includeFile[$located] = filemtime($located);
+                return $located;
+            }
+            throw new TemplateNotFoundException('template not exists:' . $path . $relative, $path . $relative);
         }
 
         if (is_file($template)) {

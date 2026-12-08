@@ -119,6 +119,19 @@ class Init
 
         config('template.view_path', 'template/' . $TMP_TEMPLATEDIR .'/' . $TMP_HTMLDIR .'/');
 
+        // Think 主題可在 info.ini 寫 parent = default。缺的模板和 include 回落父主題，
+        // 子主題只放要改的頁。Twig 主題沿用自己的 loader，這裡不設 parent_view_path。
+        $parentDir = self::themeParent($TMP_TEMPLATEDIR);
+        if ($parentDir !== '' && self::themeEngine($TMP_TEMPLATEDIR) !== 'twig') {
+            $parentHtml = ROOT_PATH . 'template/' . $parentDir . '/' . $TMP_HTMLDIR . '/';
+            if (!is_dir($parentHtml)) {
+                $parentHtml = ROOT_PATH . 'template/' . $parentDir . '/html/';
+            }
+            if (is_dir($parentHtml)) {
+                config('template.parent_view_path', $parentHtml);
+            }
+        }
+
         // 雙引擎並存：主題在自己的 info.ini 宣告 `engine = twig` 才切到 Twig 驅動；
         // 未宣告（存量主題與第三方模板）一律沿用 think\view\driver\Think。
         // 僅前台 index 切 Twig：後台 view_new 全是 .html（全局切會白屏），api 無 fetch、

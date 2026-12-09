@@ -7,7 +7,6 @@ import {
   LogIn,
   LogOut,
   Palette,
-  SlidersHorizontal,
   Trash2,
   Tv,
   User as UserIcon,
@@ -30,7 +29,7 @@ export function ProfilePage() {
   const localFavorites = useAppStore((s) => s.localFavorites);
   const skin = useAppStore((s) => s.skin);
   const setSkin = useAppStore((s) => s.setSkin);
-  const setLayoutDrawerOpen = useAppStore((s) => s.setLayoutDrawerOpen);
+  const allowUserSkin = useAppStore((s) => s.allowUserSkin);
   const appleLayout = useAppStore((s) => s.appleLayout);
 
   const isLoggedIn = Boolean(user?.is_login);
@@ -68,26 +67,15 @@ export function ProfilePage() {
   const isApple = skin === 'apple';
   const radiusClass = appleLayout.buttonShape === 'pill' ? 'rounded-full' : 'rounded-xl';
 
-  const skinSelectorSection = (
+  const skinSelectorSection = allowUserSkin ? (
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <Palette className={`h-5 w-5 ${isApple ? 'text-[#0071e3]' : 'text-indigo-400'}`} />
           <h2 className={`text-lg font-bold ${isApple ? 'text-[#1d1d1f]' : 'text-white'}`}>
-            主题皮肤与布局
+            主题皮肤
           </h2>
         </div>
-        {isApple && (
-          <button
-            type="button"
-            onClick={() => setLayoutDrawerOpen(true)}
-            data-focusable="true"
-            className={`inline-flex items-center gap-1.5 bg-[#0071e3] px-4 py-2 text-xs font-medium text-white hover:bg-[#0077ed] transition-colors ${radiusClass}`}
-          >
-            <SlidersHorizontal className="h-3.5 w-3.5" />
-            自定义按钮布局
-          </button>
-        )}
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
@@ -150,7 +138,7 @@ export function ProfilePage() {
         })}
       </div>
     </section>
-  );
+  ) : null;
 
   if (isApple) {
     return (

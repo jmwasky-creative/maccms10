@@ -246,4 +246,17 @@ class Config extends Base
             ],
         ])->options(['json_encode_param' => JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE]);
     }
+
+    /**
+     * 获取独立 Web 前端（web/）全局皮肤与苹果风格按钮布局配置
+     * GET /api.php/config/get_web_app
+     */
+    public function get_web_app(Request $request)
+    {
+        return json([
+            'code' => 1,
+            'msg'  => '获取成功',
+            'info' => \app\common\util\WebAppConfig::toApiPayload(),
+        ])->options(['json_encode_param' => JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE]);
+    }
 }

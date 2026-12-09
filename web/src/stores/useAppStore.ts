@@ -8,7 +8,15 @@ import {
   type AppleLayoutConfig,
   type ApplePresetName,
 } from '@/config/appleLayoutConfig';
-import { initSkin, persistSkin, type Skin } from '@/config/skin';
+import {
+  applySkinToDom,
+  initSkin,
+  persistSkin,
+  resolveRemoteSkin,
+  SKIN_SESSION_KEY,
+  SKIN_STORAGE_KEY,
+  type Skin,
+} from '@/config/skin';
 import type { UserInfo, VodItem, WatchProgress } from '@/types/cms';
 
 declare global {
@@ -92,6 +100,8 @@ export interface AppState {
 
   skin: Skin;
   setSkin: (skin: Skin) => void;
+  allowUserSkin: boolean;
+  hydrateWebAppConfig: () => Promise<void>;
 
   appleLayout: AppleLayoutConfig;
   layoutDrawerOpen: boolean;
@@ -256,6 +266,49 @@ export const useAppStore = create<AppState>((set, get) => ({
   setSkin: (skin) => {
     persistSkin(skin);
     set({ skin });
+  },
+  allowUserSkin: true,
+  hydrateWebAppConfig: async () => {
+    try {
+      const remote = await api.getWebAppConfig();
+      if (!remote) return;
+
+      const allowUserSkin = remote.allow_user_skin !== false;
+      let queryTheme: string | null = null;
+      let sessionTheme: string | null = null;
+      let storedTheme: string | null = null;
+      if (typeof window !== 'undefined') {
+        try {
+          queryTheme = new URLSearchParams(window.location.search).get('theme');
+          sessionTheme = window.sessionStorage.getItem(SKIN_SESSION_KEY);
+          storedTheme = window.localStorage.getItem(SKIN_STORAGE_KEY);
+        } catch {
+          // ignore storage errors
+        }
+      }
+
+      const nextSkin = resolveRemoteSkin({
+        queryTheme,
+        sessionTheme,
+        storedTheme,
+        remoteDefaultSkin: remote.default_skin,
+        allowUserSkin,
+        envTheme: import.meta.env.VITE_SKIN,
+      });
+      applySkinToDom(nextSkin);
+
+      const nextLayout = remote.apple_layout
+        ? sanitizeAppleLayoutConfig(remote.apple_layout)
+        : get().appleLayout;
+
+      set({
+        allowUserSkin,
+        skin: nextSkin,
+        appleLayout: nextLayout,
+      });
+    } catch {
+      // keep local defaults when config endpoint is unreachable
+    }
   },
 
   appleLayout: initialAppleLayout,

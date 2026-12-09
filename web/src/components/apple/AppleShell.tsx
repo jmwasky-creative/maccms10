@@ -6,11 +6,9 @@ import {
   Flame,
   LayoutGrid,
   Search,
-  SlidersHorizontal,
   Tv,
   User,
 } from 'lucide-react';
-import { AppleLayoutCustomizer } from '@/components/apple/AppleLayoutCustomizer';
 import { useAppStore } from '@/stores/useAppStore';
 
 const NAV_ICON_MAP = {
@@ -27,7 +25,6 @@ export function AppleShell({ children }: { children: ReactNode }) {
   const toggleTvMode = useAppStore((s) => s.toggleTvMode);
   const user = useAppStore((s) => s.user);
   const appleLayout = useAppStore((s) => s.appleLayout);
-  const setLayoutDrawerOpen = useAppStore((s) => s.setLayoutDrawerOpen);
 
   const isFeed = pathname === '/feed';
   const visibleNavItems = appleLayout.navItems.filter((item) => item.visible);
@@ -118,17 +115,6 @@ export function AppleShell({ children }: { children: ReactNode }) {
               <button
                 type="button"
                 data-focusable="true"
-                onClick={() => setLayoutDrawerOpen(true)}
-                aria-label="自定义按钮布局"
-                title="自定义按钮与布局"
-                className="inline-flex h-8 items-center gap-1.5 rounded-full bg-black/5 px-3 text-xs font-medium text-[#1d1d1f] hover:bg-black/10 transition-colors"
-              >
-                <SlidersHorizontal className="h-3.5 w-3.5 text-[#0071e3]" />
-                <span>自定义布局</span>
-              </button>
-              <button
-                type="button"
-                data-focusable="true"
                 onClick={toggleTvMode}
                 aria-label="切换 TV 模式"
                 className={`inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-xs font-medium transition-colors ${
@@ -165,15 +151,6 @@ export function AppleShell({ children }: { children: ReactNode }) {
             <span className="text-sm font-semibold tracking-tight">CineStream</span>
           </Link>
           <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setLayoutDrawerOpen(true)}
-              aria-label="自定义按钮布局"
-              className="inline-flex h-8 items-center gap-1 rounded-full bg-black/5 px-2.5 text-xs font-medium text-[#1d1d1f]"
-            >
-              <SlidersHorizontal className="h-3.5 w-3.5 text-[#0071e3]" />
-              <span>布局</span>
-            </button>
             <Link
               to="/search"
               aria-label="搜索"
@@ -247,15 +224,8 @@ export function AppleShell({ children }: { children: ReactNode }) {
               <Link to="/browse" className="hover:text-[#1d1d1f]">
                 全部片库
               </Link>
-              <button
-                type="button"
-                onClick={() => setLayoutDrawerOpen(true)}
-                className="text-[#0071e3] hover:underline"
-              >
-                自定义按钮布局
-              </button>
               <Link to="/profile" className="hover:text-[#1d1d1f]">
-                切换皮肤
+                个人中心
               </Link>
             </div>
           </div>
@@ -296,8 +266,6 @@ export function AppleShell({ children }: { children: ReactNode }) {
           );
         })}
       </nav>
-
-      <AppleLayoutCustomizer />
     </div>
   );
 }

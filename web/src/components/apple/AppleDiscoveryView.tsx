@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Flame, Play, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { Flame, Play, Sparkles } from 'lucide-react';
 import { isShortDramaVod } from '@/api';
 import { AppleBentoGrid } from '@/components/apple/AppleBentoGrid';
 import { AppleHeroStage } from '@/components/apple/AppleHeroStage';
@@ -40,7 +40,6 @@ export function AppleDiscoveryView({
   shortDramaCategory,
 }: AppleDiscoveryViewProps) {
   const appleLayout = useAppStore((s) => s.appleLayout);
-  const setLayoutDrawerOpen = useAppStore((s) => s.setLayoutDrawerOpen);
   const radiusClass = appleLayout.buttonShape === 'pill' ? 'rounded-full' : 'rounded-xl';
 
   const visibleQuickActions = appleLayout.quickActions.filter((q) => q.visible);
@@ -99,15 +98,6 @@ export function AppleDiscoveryView({
       <div className="bg-white pb-6">
         <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-center gap-2.5 px-5 md:px-8">
           {itemsMarkup}
-          <button
-            type="button"
-            data-focusable="true"
-            onClick={() => setLayoutDrawerOpen(true)}
-            className={`inline-flex items-center gap-1.5 border border-[#0071e3]/30 bg-[#0071e3]/6 px-4 py-2 text-xs sm:text-sm font-medium text-[#0071e3] hover:bg-[#0071e3]/12 transition-colors ${radiusClass}`}
-          >
-            <SlidersHorizontal className="h-3.5 w-3.5" />
-            <span>自定义按钮</span>
-          </button>
         </div>
       </div>
     );

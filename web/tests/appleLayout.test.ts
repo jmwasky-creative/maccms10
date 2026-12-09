@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   isSkin,
+  resolveRemoteSkin,
   resolveSkin,
   SKIN_META,
   SKINS,
@@ -103,4 +104,42 @@ test('sanitizeAppleLayoutConfig recovers from corrupted/partial payloads and pre
   const exported = exportAppleLayoutJson(sanitized);
   const roundTrip = sanitizeAppleLayoutConfig(JSON.parse(exported));
   assert.deepEqual(roundTrip, sanitized);
+});
+
+test('resolveRemoteSkin locks skin when allowUserSkin is false and honors ?theme= preview', () => {
+  assert.equal(
+    resolveRemoteSkin({
+      storedTheme: 'gold',
+      remoteDefaultSkin: 'apple',
+      allowUserSkin: false,
+      envTheme: 'default',
+    }),
+    'apple',
+  );
+  assert.equal(
+    resolveRemoteSkin({
+      storedTheme: 'gold',
+      remoteDefaultSkin: 'apple',
+      allowUserSkin: true,
+      envTheme: 'default',
+    }),
+    'gold',
+  );
+  assert.equal(
+    resolveRemoteSkin({
+      queryTheme: 'light',
+      storedTheme: 'gold',
+      remoteDefaultSkin: 'apple',
+      allowUserSkin: false,
+    }),
+    'light',
+  );
+  assert.equal(
+    resolveRemoteSkin({
+      remoteDefaultSkin: 'apple',
+      allowUserSkin: true,
+      envTheme: 'default',
+    }),
+    'apple',
+  );
 });

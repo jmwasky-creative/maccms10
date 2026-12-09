@@ -186,6 +186,12 @@ export interface DiggResult {
   down: number;
 }
 
+export interface WebAppRemoteConfig {
+  default_skin?: string;
+  allow_user_skin?: boolean;
+  apple_layout?: unknown;
+}
+
 export interface CmsClient {
   getNavTypes: (params?: { mid?: number; parent?: number }) => Promise<NavType[]>;
   getBanner: (params?: { num?: number; level?: string }) => Promise<VodItem[]>;
@@ -234,4 +240,7 @@ export interface CmsClient {
     total: number;
     success: number;
   }>;
+
+  // WebApp global config (skin & Apple layout from MacCMS10 admin)
+  getWebAppConfig: () => Promise<WebAppRemoteConfig | null>;
 }

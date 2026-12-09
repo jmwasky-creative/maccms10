@@ -2048,6 +2048,46 @@ class System extends Base
     }
 
     /**
+     * 独立 Web 前端（web/）皮肤与苹果风格按钮布局配置
+     */
+    public function configwebapp()
+    {
+        if (Request()->isPost()) {
+            $post = input('post.');
+            $validate = \think\Loader::validate('Token');
+            if (!$validate->check($post)) {
+                $err = $validate->getError();
+                $msg = is_scalar($err) ? (string)$err : lang('param_err');
+                return $this->ajaxErrorWithFreshToken($msg);
+            }
+
+            // 读取未经过 htmlentities 转义的 JSON 字符串
+            $rawLayoutJson = Request()->post('apple_layout_json', '', null);
+            $decodedLayout = json_decode((string)$rawLayoutJson, true);
+            $current = \app\common\util\WebAppConfig::get();
+
+            $payload = [
+                'default_skin' => isset($post['default_skin']) ? (string)$post['default_skin'] : $current['default_skin'],
+                'allow_user_skin' => (isset($post['allow_user_skin']) && (string)$post['allow_user_skin'] === '1') ? '1' : '0',
+                'apple_layout' => is_array($decodedLayout) ? $decodedLayout : $current['apple_layout'],
+            ];
+
+            $res = \app\common\util\WebAppConfig::save($payload);
+            if ($res === false) {
+                return $this->ajaxErrorWithFreshToken(lang('save_err'));
+            }
+            return $this->success(lang('save_ok'));
+        }
+
+        $webappConfig = \app\common\util\WebAppConfig::get();
+        $this->assign('webapp_config', $webappConfig);
+        $this->assign('webapp_config_json', json_encode($webappConfig, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+        $this->assign('title', lang('admin/system/configwebapp'));
+        $this->view->config('view_path', APP_PATH . 'admin/view_new/');
+        return $this->fetch('system/configwebapp');
+    }
+
+    /**
      * AJAX form error with a new __token__ (ThinkPHP deletes the session token when validation runs).
      */
 }

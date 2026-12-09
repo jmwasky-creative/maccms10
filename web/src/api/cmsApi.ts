@@ -12,6 +12,7 @@ import type {
   VodDetail,
   VodItem,
   WatchProgress,
+  WebAppRemoteConfig,
 } from '@/types/cms';
 
 const API_BASE = (import.meta.env.VITE_CMS_API_BASE || '/api.php').replace(/\/+$/, '');
@@ -327,5 +328,13 @@ export const cmsApi: CmsClient = {
       method: 'POST',
       body: { list: JSON.stringify(list) },
     });
+  },
+
+  async getWebAppConfig() {
+    try {
+      return await requestJson<WebAppRemoteConfig>('config/get_web_app');
+    } catch {
+      return null;
+    }
   },
 };

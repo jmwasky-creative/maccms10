@@ -392,4 +392,8 @@ export const mockApi: CmsClient = {
     }
     return { total: list.length, success };
   },
+
+  async getWebAppConfig() {
+    return null;
+  },
 };

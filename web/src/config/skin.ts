@@ -36,7 +36,7 @@ export const SKIN_META: SkinMetaItem[] = [
   {
     id: 'apple',
     label: 'Apple 官网风',
-    description: '纯白/柔灰/深黑交替展台 + 自由按钮布局',
+    description: '纯白/柔灰/深黑交替展台 + 苹果极简排版',
     swatches: ['#ffffff', '#f5f5f7', '#0071e3'],
   },
 ];
@@ -64,6 +64,36 @@ export function resolveSkin({
   if (isSkin(queryTheme)) return queryTheme;
   if (isSkin(sessionTheme)) return sessionTheme;
   if (isSkin(storedTheme)) return storedTheme;
+  if (isSkin(envTheme)) return envTheme;
+  return 'default';
+}
+
+export interface ResolveRemoteSkinParams {
+  queryTheme?: string | null;
+  sessionTheme?: string | null;
+  storedTheme?: string | null;
+  remoteDefaultSkin?: string | null;
+  allowUserSkin?: boolean;
+  envTheme?: string | null;
+}
+
+export function resolveRemoteSkin({
+  queryTheme,
+  sessionTheme,
+  storedTheme,
+  remoteDefaultSkin,
+  allowUserSkin = true,
+  envTheme,
+}: ResolveRemoteSkinParams): Skin {
+  if (isSkin(queryTheme)) return queryTheme;
+  if (isSkin(sessionTheme)) return sessionTheme;
+  if (!allowUserSkin) {
+    if (isSkin(remoteDefaultSkin)) return remoteDefaultSkin;
+    if (isSkin(envTheme)) return envTheme;
+    return 'default';
+  }
+  if (isSkin(storedTheme)) return storedTheme;
+  if (isSkin(remoteDefaultSkin)) return remoteDefaultSkin;
   if (isSkin(envTheme)) return envTheme;
   return 'default';
 }

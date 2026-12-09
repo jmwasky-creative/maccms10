@@ -25,9 +25,11 @@ const queryClient = new QueryClient({
 
 function AuthBootstrap() {
   const refreshUser = useAppStore((s) => s.refreshUser);
+  const hydrateWebAppConfig = useAppStore((s) => s.hydrateWebAppConfig);
   useEffect(() => {
     refreshUser();
-  }, [refreshUser]);
+    hydrateWebAppConfig();
+  }, [refreshUser, hydrateWebAppConfig]);
   return null;
 }
 

@@ -191,6 +191,13 @@ return array (
         'controller' => 'system',
         'action' => 'configaicontent',
       ),
+      220 =>
+      array (
+        'show' => 1,
+        'name' => lang('admin/system/configwebapp'),
+        'controller' => 'system',
+        'action' => 'configwebapp',
+      ),
 
       22 => 
       array (

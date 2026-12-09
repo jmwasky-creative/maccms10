@@ -4765,6 +4765,7 @@ https://www.baidu.com/123.jpg
     'validate/pm_to_require'=>'收信人不能为空',
     'validate/pm_to_number'=>'收信人必须为数字',
     'admin/system/configanalytics'=>'行为分析设置',
+    'admin/system/configwebapp'=>'独立前端配置',
     'admin/system/analytics_server_track'=>'服务端埋点',
     'admin/system/analytics_server_track_tip'=>'开启后由服务端记录页面浏览，分类与内容 ID 更准确；每次浏览会写一条记录',
     'admin/system/analytics_track_region'=>'解析访客地区',

@@ -174,7 +174,7 @@ class Vod extends Base
         // 解析播放源列表 vod_play_list
         $playList = [];
         if (!empty($res['vod_play_from']) && !empty($res['vod_play_url'])) {
-            $playerConfig = config('maccms.player') ?: [];
+            $playerConfig = config('vodplayer') ?: (config('maccms.player') ?: []);
             $froms = explode('$$$', $res['vod_play_from']);
             $urls = explode('$$$', $res['vod_play_url']);
             foreach ($froms as $k => $from) {

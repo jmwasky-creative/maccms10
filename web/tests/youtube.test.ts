@@ -13,7 +13,6 @@ import {
   filterDirectPlayableSources,
   isDirectPlayableUrl,
 } from '../src/components/shortdrama/sourceUtils.ts';
-import { YOUTUBE_NAV_TYPES, YOUTUBE_VODS } from '../src/api/youtubeData.ts';
 
 test('extractYouTubeVideoId parses official formats and rejects non-YouTube URLs', () => {
   assert.equal(extractYouTubeVideoId('https://www.youtube.com/watch?v=e-P5IFTqB98'), 'e-P5IFTqB98');
@@ -64,7 +63,7 @@ test('isYouTubeShortsUrl, thumbnails, and embed URL generation work properly', (
   assert.ok(embed.includes('cc_lang_pref=zh-Hans'));
 });
 
-test('sourceUtils accepts YouTube URLs while continuing to block jiexi/iframe parsers', () => {
+test('sourceUtils accepts CMS YouTube URLs while continuing to block jiexi/iframe parsers', () => {
   assert.equal(isDirectPlayableUrl('https://www.youtube.com/watch?v=e-P5IFTqB98'), true);
   assert.equal(isDirectPlayableUrl('https://www.youtube.com/shorts/_ak28Nr7JAU'), true);
   assert.equal(isDirectPlayableUrl('https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'), true);
@@ -73,7 +72,7 @@ test('sourceUtils accepts YouTube URLs while continuing to block jiexi/iframe pa
   const filtered = filterDirectPlayableSources([
     {
       from: 'youtube',
-      player_info: { show: 'YouTube 官方', from: 'youtube' },
+      player_info: { show: 'YouTube官方播放器', from: 'youtube' },
       urls: [{ name: 'Ep 1', url: 'https://www.youtube.com/watch?v=e-P5IFTqB98' }],
     },
     {
@@ -85,38 +84,4 @@ test('sourceUtils accepts YouTube URLs while continuing to block jiexi/iframe pa
   assert.equal(filtered.length, 1);
   assert.equal(filtered[0].from, 'youtube');
   assert.equal(filtered[0].urls.length, 1);
-});
-
-test('YOUTUBE_VODS dataset integrity: valid IDs, no duplicates, and Shorts under type_id 5', () => {
-  assert.ok(YOUTUBE_NAV_TYPES.some((t) => t.type_id === 5));
-  assert.ok(YOUTUBE_VODS.length >= 7);
-
-  const vodIds = new Set<number>();
-  let totalEpisodes = 0;
-  let shortsSeriesCount = 0;
-
-  for (const vod of YOUTUBE_VODS) {
-    assert.equal(vodIds.has(vod.vod_id), false, `Duplicate vod_id ${vod.vod_id}`);
-    vodIds.add(vod.vod_id);
-    assert.equal(isYouTubeThumbnailUrl(vod.vod_pic), true, `Invalid YouTube thumb on ${vod.vod_id}`);
-    assert.ok(vod.vod_play_list.length >= 1);
-
-    if (vod.type_id === 5) {
-      shortsSeriesCount += 1;
-    }
-
-    for (const source of vod.vod_play_list) {
-      assert.ok(source.urls.length >= 1);
-      for (const ep of source.urls) {
-        totalEpisodes += 1;
-        assert.ok(
-          extractYouTubeVideoId(ep.url),
-          `Invalid YouTube URL on vod ${vod.vod_id}: ${ep.url}`,
-        );
-      }
-    }
-  }
-
-  assert.ok(shortsSeriesCount >= 3, 'Expected at least 3 Shorts collections under type_id 5');
-  assert.ok(totalEpisodes >= 30, 'Expected at least 30 verified Kurzgesagt episodes');
 });

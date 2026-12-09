@@ -232,16 +232,17 @@ export function PlayPage() {
     <div className="mx-auto max-w-6xl px-4 py-5 md:px-8 space-y-6 pb-14">
       {/* Top breadcrumb */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2 min-w-0">
+        <div className="flex items-center gap-2.5 min-w-0 flex-1">
           <Link
             to={`/vod/${vodId}`}
+            aria-label="返回详情"
+            title="返回详情"
             data-focusable="true"
-            className="inline-flex items-center gap-1 rounded-xl bg-gray-800/80 px-3 py-1.5 text-xs font-medium text-gray-200 border border-white/10 hover:bg-gray-700"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gray-800/80 text-gray-200 border border-white/10 hover:bg-gray-700 hover:text-white transition-colors"
           >
-            <ChevronLeft className="h-4 w-4" />
-            返回详情
+            <ChevronLeft className="h-5 w-5" />
           </Link>
-          <h1 className="truncate text-base sm:text-lg font-bold text-white">
+          <h1 className="min-w-0 flex-1 truncate text-base sm:text-lg font-bold text-white">
             {detail.vod_name} · {activeEpisode.name}
           </h1>
         </div>
@@ -250,7 +251,7 @@ export function PlayPage() {
           <Link
             to={`/theater/${vodId}?sid=${currentSid}&nid=${currentNid}`}
             data-focusable="true"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-rose-500/20 border border-rose-400/30 px-3.5 py-1.5 text-xs font-semibold text-rose-200 hover:bg-rose-500/30"
+            className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl bg-rose-500/20 border border-rose-400/30 px-3.5 py-1.5 text-xs font-semibold text-rose-200 hover:bg-rose-500/30"
           >
             <Smartphone className="h-3.5 w-3.5" />
             切换竖屏滑集剧场

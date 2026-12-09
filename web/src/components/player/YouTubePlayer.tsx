@@ -7,7 +7,14 @@ import {
   useState,
 } from 'react';
 import { AlertCircle, ExternalLink, RotateCcw } from 'lucide-react';
-import { getYouTubeWatchUrl } from '@/utils/youtube';
+import {
+  classifyYouTubePlayerError,
+  getYouTubeEmbedUrl,
+  getYouTubeWatchUrl,
+  readYouTubeWidgetErrorCode,
+  YOUTUBE_EMBED_HOST,
+  type YouTubePlayerErrorInfo,
+} from '@/utils/youtube';
 
 interface YTPlayerInstance {
   playVideo?: () => void;
@@ -31,7 +38,7 @@ interface YTNamespace {
       host?: string;
       width?: string | number;
       height?: string | number;
-      videoId: string;
+      videoId?: string;
       playerVars?: Record<string, string | number | undefined>;
       events?: {
         onReady?: (event: { target: YTPlayerInstance }) => void;
@@ -141,14 +148,18 @@ function loadYouTubeIframeApi(): Promise<YTNamespace> {
   return apiPromise;
 }
 
-function mapYouTubeError(code: number): string {
-  if (code === 101 || code === 150) {
-    return '该视频作者已禁止站外嵌入播放，请前往 YouTube 原站观看';
+function isYouTubePlayerOrigin(origin: string): boolean {
+  try {
+    const host = new URL(origin).hostname.toLowerCase();
+    return (
+      host === 'www.youtube.com' ||
+      host === 'youtube.com' ||
+      host === 'www.youtube-nocookie.com' ||
+      host === 'youtube-nocookie.com'
+    );
+  } catch {
+    return false;
   }
-  if (code === 100) {
-    return '该 YouTube 视频不存在或已设为私密';
-  }
-  return 'YouTube 播放器加载失败，请检查网络连接或前往原站观看';
 }
 
 function mapYouTubeState(data: number): YouTubePlayState {
@@ -194,7 +205,7 @@ export const YouTubePlayer = forwardRef<YouTubePlayerHandle, YouTubePlayerProps>
     const pollTimerRef = useRef<number | null>(null);
     const stateRef = useRef<YouTubePlayState>('unstarted');
 
-    const [errorMsg, setErrorMsg] = useState<string | null>(null);
+    const [failure, setFailure] = useState<YouTubePlayerErrorInfo | null>(null);
     const [retrySeed, setRetrySeed] = useState(0);
 
     const onReadyRef = useRef(onReady);
@@ -314,14 +325,53 @@ export const YouTubePlayer = forwardRef<YouTubePlayerHandle, YouTubePlayerProps>
 
       let cancelled = false;
       readyRef.current = false;
-      setErrorMsg(null);
+      setFailure(null);
 
-      // Create a dedicated mount node because YT.Player replaces it with an <iframe>
+      let internalErrorCode: string | null = null;
+      let errorTimer: number | null = null;
+
+      const publishError = (code: number) => {
+        if (cancelled) return;
+        const info = classifyYouTubePlayerError(code, internalErrorCode);
+        setFailure(info);
+        onErrorRef.current?.(code, info.message);
+      };
+
+      const onWidgetMessage = (event: MessageEvent) => {
+        if (cancelled || !isYouTubePlayerOrigin(event.origin)) return;
+        const widgetCode = readYouTubeWidgetErrorCode(event.data);
+        if (!widgetCode) return;
+        internalErrorCode = widgetCode;
+        if (widgetCode === 'auth') {
+          if (errorTimer !== null) {
+            window.clearTimeout(errorTimer);
+            errorTimer = null;
+          }
+          publishError(150);
+        }
+      };
+      window.addEventListener('message', onWidgetMessage);
+
       container.innerHTML = '';
-      const mountNode = document.createElement('div');
-      mountNode.style.width = '100%';
-      mountNode.style.height = '100%';
-      container.appendChild(mountNode);
+      const iframe = document.createElement('iframe');
+      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+      iframe.allow =
+        'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen';
+      iframe.allowFullscreen = true;
+      iframe.title = 'YouTube video player';
+      iframe.style.width = '100%';
+      iframe.style.height = '100%';
+      iframe.style.border = '0';
+      iframe.src = getYouTubeEmbedUrl(videoId, {
+        autoplay,
+        mute: muted,
+        controls,
+        loop,
+        ccLang,
+        origin: window.location.origin,
+        ...(initialTime > 2 ? { start: Math.floor(initialTime) } : {}),
+      });
+      container.appendChild(iframe);
 
       const stopPolling = () => {
         if (pollTimerRef.current !== null) {
@@ -345,27 +395,8 @@ export const YouTubePlayer = forwardRef<YouTubePlayerHandle, YouTubePlayerProps>
         .then((YT) => {
           if (cancelled || !container.isConnected) return;
 
-          const startSec = initialTime > 2 ? Math.floor(initialTime) : undefined;
-          const player = new YT.Player(mountNode, {
-            host: 'https://www.youtube-nocookie.com',
-            width: '100%',
-            height: '100%',
-            videoId,
-            playerVars: {
-              autoplay: autoplay ? 1 : 0,
-              mute: muted ? 1 : 0,
-              controls: controls ? 1 : 0,
-              playsinline: 1,
-              rel: 0,
-              modestbranding: 1,
-              iv_load_policy: 3,
-              enablejsapi: 1,
-              cc_load_policy: 1,
-              cc_lang_pref: ccLang,
-              origin: typeof window !== 'undefined' ? window.location.origin : undefined,
-              ...(startSec ? { start: startSec } : {}),
-              ...(loop ? { loop: 1, playlist: videoId } : {}),
-            },
+          const player = new YT.Player(iframe, {
+            host: YOUTUBE_EMBED_HOST,
             events: {
               onReady: () => {
                 if (cancelled) return;
@@ -389,6 +420,11 @@ export const YouTubePlayer = forwardRef<YouTubePlayerHandle, YouTubePlayerProps>
                 onStateChangeRef.current?.(mapped);
 
                 if (mapped === 'playing') {
+                  if (errorTimer !== null) {
+                    window.clearTimeout(errorTimer);
+                    errorTimer = null;
+                  }
+                  setFailure(null);
                   startPolling();
                 } else {
                   stopPolling();
@@ -411,9 +447,12 @@ export const YouTubePlayer = forwardRef<YouTubePlayerHandle, YouTubePlayerProps>
                 if (cancelled) return;
                 stopPolling();
                 const code = Number(event.data || 0);
-                const msg = mapYouTubeError(code);
-                setErrorMsg(msg);
-                onErrorRef.current?.(code, msg);
+                if ((code === 101 || code === 150) && internalErrorCode !== 'auth') {
+                  if (errorTimer !== null) window.clearTimeout(errorTimer);
+                  errorTimer = window.setTimeout(() => publishError(code), 500);
+                  return;
+                }
+                publishError(code);
               },
             },
           });
@@ -423,12 +462,14 @@ export const YouTubePlayer = forwardRef<YouTubePlayerHandle, YouTubePlayerProps>
         .catch((err) => {
           if (cancelled) return;
           const msg = err instanceof Error ? err.message : 'YouTube 播放器加载失败';
-          setErrorMsg(msg);
+          setFailure({ kind: 'generic', message: msg, coverPlayer: true });
           onErrorRef.current?.(-1, msg);
         });
 
       return () => {
         cancelled = true;
+        window.removeEventListener('message', onWidgetMessage);
+        if (errorTimer !== null) window.clearTimeout(errorTimer);
         readyRef.current = false;
         stopPolling();
         const existing = playerRef.current;
@@ -450,15 +491,21 @@ export const YouTubePlayer = forwardRef<YouTubePlayerHandle, YouTubePlayerProps>
       <div className={`relative overflow-hidden bg-black ${className}`}>
         <div ref={hostRef} className="h-full w-full" />
 
-        {errorMsg && (
-          <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-3 bg-gray-950/92 p-6 text-center">
-            <AlertCircle className="h-10 w-10 text-rose-400" />
-            <p className="max-w-md text-sm font-medium text-gray-200">{errorMsg}</p>
+        {failure && (
+          <div
+            className={
+              failure.coverPlayer
+                ? 'absolute inset-0 z-30 flex flex-col items-center justify-center gap-3 bg-gray-950/92 p-6 text-center'
+                : 'absolute inset-x-0 bottom-0 z-30 flex flex-col items-center gap-2 bg-gray-950/88 px-4 py-3 text-center'
+            }
+          >
+            {failure.coverPlayer && <AlertCircle className="h-10 w-10 text-rose-400" />}
+            <p className="max-w-md text-sm font-medium text-gray-200">{failure.message}</p>
             <div className="flex flex-wrap items-center justify-center gap-2.5">
               <button
                 type="button"
                 onClick={() => {
-                  setErrorMsg(null);
+                  setFailure(null);
                   setRetrySeed((s) => s + 1);
                 }}
                 data-focusable="true"

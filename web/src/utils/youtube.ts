@@ -116,6 +116,18 @@ export function getYouTubeThumbnailUrl(
   return safeId ? `https://i.ytimg.com/vi/${safeId}/${quality}.jpg` : '';
 }
 
+/** First-party embed host. Privacy-enhanced nocookie embeds are anonymous and trip YouTube's bot check. */
+export const YOUTUBE_EMBED_HOST = 'https://www.youtube.com';
+
+export type YouTubePlayerErrorKind = 'auth' | 'embed-disabled' | 'missing' | 'config' | 'generic';
+
+export interface YouTubePlayerErrorInfo {
+  kind: YouTubePlayerErrorKind;
+  message: string;
+  /** Cover the iframe only when YouTube itself did not render an explanation. */
+  coverPlayer: boolean;
+}
+
 export interface YouTubeEmbedOptions {
   autoplay?: boolean;
   mute?: boolean;
@@ -124,6 +136,67 @@ export interface YouTubeEmbedOptions {
   loop?: boolean;
   ccLang?: string;
   origin?: string;
+}
+
+/**
+ * YouTube posts player details to the parent. `videoData.errorCode === "auth"`
+ * means the bot/login wall, even when the numeric onError code is 150.
+ */
+export function readYouTubeWidgetErrorCode(data: unknown): string | null {
+  let payload = data;
+  if (typeof data === 'string') {
+    try {
+      payload = JSON.parse(data);
+    } catch {
+      return null;
+    }
+  }
+  if (!payload || typeof payload !== 'object') return null;
+  const info = (payload as { info?: unknown }).info;
+  if (!info || typeof info !== 'object') return null;
+  const videoData = (info as { videoData?: { errorCode?: unknown } }).videoData;
+  const code = videoData?.errorCode;
+  return typeof code === 'string' && code ? code : null;
+}
+
+export function classifyYouTubePlayerError(
+  code: number,
+  internalErrorCode?: string | null,
+): YouTubePlayerErrorInfo {
+  if (internalErrorCode === 'auth') {
+    return {
+      kind: 'auth',
+      message:
+        'YouTube 正在要求当前网络登录，以确认不是机器人。站点不需要账号，这个视频也允许嵌入。请关闭代理或换一个普通网络后再看，也可以前往 YouTube 观看。',
+      coverPlayer: false,
+    };
+  }
+  if (code === 153) {
+    return {
+      kind: 'config',
+      message: 'YouTube 播放器缺少来源信息，暂时不能嵌入播放。请刷新页面或前往 YouTube 观看。',
+      coverPlayer: false,
+    };
+  }
+  if (code === 101 || code === 150) {
+    return {
+      kind: 'embed-disabled',
+      message: '该视频作者已禁止站外嵌入播放，请前往 YouTube 原站观看',
+      coverPlayer: false,
+    };
+  }
+  if (code === 100) {
+    return {
+      kind: 'missing',
+      message: '该 YouTube 视频不存在或已设为私密',
+      coverPlayer: false,
+    };
+  }
+  return {
+    kind: 'generic',
+    message: 'YouTube 播放器加载失败，请检查网络连接或前往原站观看',
+    coverPlayer: true,
+  };
 }
 
 export function getYouTubeEmbedUrl(videoId: string, opts: YouTubeEmbedOptions = {}): string {
@@ -154,5 +227,5 @@ export function getYouTubeEmbedUrl(videoId: string, opts: YouTubeEmbedOptions = 
     params.set('origin', opts.origin);
   }
 
-  return `https://www.youtube-nocookie.com/embed/${videoId}?${params.toString()}`;
+  return `${YOUTUBE_EMBED_HOST}/embed/${videoId}?${params.toString()}`;
 }

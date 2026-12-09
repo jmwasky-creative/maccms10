@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  classifyYouTubePlayerError,
   extractYouTubeVideoId,
   getYouTubeEmbedUrl,
   getYouTubeThumbnailUrl,
@@ -8,6 +9,7 @@ import {
   isYouTubeShortsUrl,
   isYouTubeThumbnailUrl,
   isYouTubeUrl,
+  readYouTubeWidgetErrorCode,
 } from '../src/utils/youtube.ts';
 import {
   filterDirectPlayableSources,
@@ -53,7 +55,7 @@ test('isYouTubeShortsUrl, thumbnails, and embed URL generation work properly', (
     start: 15,
     ccLang: 'zh-Hans',
   });
-  assert.ok(embed.startsWith('https://www.youtube-nocookie.com/embed/e-P5IFTqB98?'));
+  assert.ok(embed.startsWith('https://www.youtube.com/embed/e-P5IFTqB98?'));
   assert.ok(embed.includes('enablejsapi=1'));
   assert.ok(embed.includes('mute=1'));
   assert.ok(embed.includes('controls=0'));
@@ -61,6 +63,28 @@ test('isYouTubeShortsUrl, thumbnails, and embed URL generation work properly', (
   assert.ok(embed.includes('playlist=e-P5IFTqB98'));
   assert.ok(embed.includes('start=15'));
   assert.ok(embed.includes('cc_lang_pref=zh-Hans'));
+});
+
+test('player errors distinguish a bot-login wall from an embed ban', () => {
+  const auth = classifyYouTubePlayerError(150, 'auth');
+  assert.equal(auth.kind, 'auth');
+  assert.equal(auth.coverPlayer, false);
+  assert.equal(auth.message.includes('作者已禁止'), false);
+  assert.equal(auth.message.includes('站点不需要账号'), true);
+
+  const banned = classifyYouTubePlayerError(150, null);
+  assert.equal(banned.kind, 'embed-disabled');
+  assert.equal(banned.coverPlayer, false);
+
+  const config = classifyYouTubePlayerError(153, null);
+  assert.equal(config.kind, 'config');
+  assert.equal(config.coverPlayer, false);
+
+  const widget = readYouTubeWidgetErrorCode(
+    '{"event":"infoDelivery","info":{"videoData":{"errorCode":"auth","video_id":"dTBqWk5QIuI"}}}',
+  );
+  assert.equal(widget, 'auth');
+  assert.equal(readYouTubeWidgetErrorCode('not-json'), null);
 });
 
 test('sourceUtils accepts CMS YouTube URLs while continuing to block jiexi/iframe parsers', () => {

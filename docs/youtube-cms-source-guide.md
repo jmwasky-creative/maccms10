@@ -2,7 +2,7 @@
 
 本分支遵循 **前后端职责分离** 原则：
 - **后端（MacCMS10）**：负责存储、管理所有视频合集、封面、分类与 YouTube 视频链接（`mac_vod` 表 + `vodplayer.php`）。
-- **前端（`web/`）**：不保存任何视频链接，仅通过 `/api.php/vod/*` 拉取后端数据；遇到 YouTube 链接时自动切换到官方 IFrame 播放器（`youtube-nocookie.com`）与 16:9 封面比例。
+- **前端（`web/`）**：不保存任何视频链接，仅通过 `/api.php/vod/*` 拉取后端数据；遇到 YouTube 链接时自动切换到官方 IFrame 播放器（`www.youtube.com`）与 16:9 封面比例。
 
 ---
 
@@ -29,4 +29,4 @@
 ## 3. 安全与限制说明
 
 - **后端白名单**：[Vod.php](file:///Users/a1/workplace/cms/maccms10/application/api/controller/Vod.php) 的 `get_short_feed` 仅放行官方域名白名单（`youtube.com` / `youtu.be` / `youtube-nocookie.com`）及 11 位合法 Video ID；`proxy_m3u8` 仍严格限制只代理公网 `.m3u8`（防 SSRF）。
-- **访客网络前提**：前端播放时由访客浏览器直连 `youtube-nocookie.com`，若访客网络或未登录状态触发 YouTube 人机校验，播放器会自动显示降级重试与「前往 YouTube 观看」按钮。
+- **访客网络前提**：前端播放时由访客浏览器直连 `www.youtube.com`，若访客网络或未登录状态触发 YouTube 人机校验，可通过常驻「在 YouTube 打开 / 原站看」按钮直接前往原站或 App 观看。

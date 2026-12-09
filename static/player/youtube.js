@@ -42,7 +42,7 @@
       '<div style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;background:#000;color:#fca5a5;font-size:14px;">无效的 YouTube 视频链接</div>';
   } else {
     var embedUrl =
-      'https://www.youtube-nocookie.com/embed/' +
+      'https://www.youtube.com/embed/' +
       vid +
       '?autoplay=1&rel=0&playsinline=1&modestbranding=1&cc_load_policy=1&cc_lang_pref=zh-Hans';
     MacPlayer.Html =

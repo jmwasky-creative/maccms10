@@ -63,7 +63,7 @@ test('isYouTubeShortsUrl, thumbnails, and embed URL generation work properly', (
     start: 15,
     ccLang: 'zh-Hans',
   });
-  assert.ok(embed.startsWith('https://www.youtube-nocookie.com/embed/e-P5IFTqB98?'));
+  assert.ok(embed.startsWith('https://www.youtube.com/embed/e-P5IFTqB98?'));
   assert.ok(embed.includes('enablejsapi=1'));
   assert.ok(embed.includes('mute=1'));
   assert.ok(embed.includes('controls=0'));

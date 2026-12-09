@@ -167,6 +167,7 @@ export const ShortVideoSwiper = forwardRef<ShortVideoSwiperHandle, ShortVideoSwi
     const [scrubTime, setScrubTime] = useState(0);
     const [hearts, setHearts] = useState<HeartBurst[]>([]);
     const [ytStartTime, setYtStartTime] = useState(0);
+    const [ytNativeVisible, setYtNativeVisible] = useState(false);
 
     const swiperRef = useRef<SwiperInstance | null>(null);
     const playerRef = useRef<Player | null>(null);
@@ -745,6 +746,7 @@ export const ShortVideoSwiper = forwardRef<ShortVideoSwiperHandle, ShortVideoSwi
         setIsPaused(false);
         setIsBuffering(true);
         setHasError(false);
+        setYtNativeVisible(false);
         setCurrentTime(startSec);
         currentTimeRef.current = startSec;
         setDuration(0);
@@ -1251,6 +1253,7 @@ export const ShortVideoSwiper = forwardRef<ShortVideoSwiperHandle, ShortVideoSwi
                               setIsPaused(false);
                               setIsBuffering(false);
                               setHasError(false);
+                              setYtNativeVisible(true);
                             } else if (st === 'paused') {
                               setIsPaused(true);
                               setIsBuffering(false);
@@ -1274,7 +1277,7 @@ export const ShortVideoSwiper = forwardRef<ShortVideoSwiperHandle, ShortVideoSwi
                           }}
                           onError={() => {
                             setIsBuffering(false);
-                            setHasError(true);
+                            setYtNativeVisible(true);
                           }}
                           className="h-full w-full"
                         />
@@ -1287,7 +1290,9 @@ export const ShortVideoSwiper = forwardRef<ShortVideoSwiperHandle, ShortVideoSwi
                         src={slide.poster}
                         alt={slide.title || ''}
                         className={`pointer-events-none absolute inset-0 z-[12] h-full w-full object-cover transition-opacity duration-300 ${
-                          isActive && isPlaying ? 'opacity-0' : 'opacity-100'
+                          isActive && (isPlaying || (slideYouTubeId && ytNativeVisible))
+                            ? 'opacity-0'
+                            : 'opacity-100'
                         }`}
                       />
                     )}

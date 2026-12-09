@@ -194,7 +194,7 @@ export const YouTubePlayer = forwardRef<YouTubePlayerHandle, YouTubePlayerProps>
     const pollTimerRef = useRef<number | null>(null);
     const stateRef = useRef<YouTubePlayState>('unstarted');
 
-    const [errorMsg, setErrorMsg] = useState<string | null>(null);
+    const [scriptError, setScriptError] = useState<string | null>(null);
     const [retrySeed, setRetrySeed] = useState(0);
 
     const onReadyRef = useRef(onReady);
@@ -314,7 +314,7 @@ export const YouTubePlayer = forwardRef<YouTubePlayerHandle, YouTubePlayerProps>
 
       let cancelled = false;
       readyRef.current = false;
-      setErrorMsg(null);
+      setScriptError(null);
 
       // Create a dedicated mount node because YT.Player replaces it with an <iframe>
       container.innerHTML = '';
@@ -347,7 +347,7 @@ export const YouTubePlayer = forwardRef<YouTubePlayerHandle, YouTubePlayerProps>
 
           const startSec = initialTime > 2 ? Math.floor(initialTime) : undefined;
           const player = new YT.Player(mountNode, {
-            host: 'https://www.youtube-nocookie.com',
+            host: 'https://www.youtube.com',
             width: '100%',
             height: '100%',
             videoId,
@@ -412,7 +412,6 @@ export const YouTubePlayer = forwardRef<YouTubePlayerHandle, YouTubePlayerProps>
                 stopPolling();
                 const code = Number(event.data || 0);
                 const msg = mapYouTubeError(code);
-                setErrorMsg(msg);
                 onErrorRef.current?.(code, msg);
               },
             },
@@ -423,7 +422,7 @@ export const YouTubePlayer = forwardRef<YouTubePlayerHandle, YouTubePlayerProps>
         .catch((err) => {
           if (cancelled) return;
           const msg = err instanceof Error ? err.message : 'YouTube 播放器加载失败';
-          setErrorMsg(msg);
+          setScriptError(msg);
           onErrorRef.current?.(-1, msg);
         });
 
@@ -450,15 +449,15 @@ export const YouTubePlayer = forwardRef<YouTubePlayerHandle, YouTubePlayerProps>
       <div className={`relative overflow-hidden bg-black ${className}`}>
         <div ref={hostRef} className="h-full w-full" />
 
-        {errorMsg && (
+        {scriptError && (
           <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-3 bg-gray-950/92 p-6 text-center">
             <AlertCircle className="h-10 w-10 text-rose-400" />
-            <p className="max-w-md text-sm font-medium text-gray-200">{errorMsg}</p>
+            <p className="max-w-md text-sm font-medium text-gray-200">{scriptError}</p>
             <div className="flex flex-wrap items-center justify-center gap-2.5">
               <button
                 type="button"
                 onClick={() => {
-                  setErrorMsg(null);
+                  setScriptError(null);
                   setRetrySeed((s) => s + 1);
                 }}
                 data-focusable="true"

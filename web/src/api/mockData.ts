@@ -48,6 +48,26 @@ export const TEST_STREAMS = {
   mp4Bunny: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
 };
 
+const SHORT_STREAM_ROTATION = [
+  TEST_STREAMS.hlsMux,
+  TEST_STREAMS.hlsBipBop,
+  TEST_STREAMS.hlsMux,
+  TEST_STREAMS.hlsBipBop,
+  TEST_STREAMS.mp4Blazes,
+  TEST_STREAMS.mp4Escapes,
+];
+
+function buildShortEpisodes(
+  total: number,
+  seedOffset: number,
+  namedTitles: string[] = [],
+) {
+  return Array.from({ length: total }, (_, idx) => ({
+    name: namedTitles[idx] || `第${idx + 1}集`,
+    url: SHORT_STREAM_ROTATION[(idx + seedOffset) % SHORT_STREAM_ROTATION.length],
+  }));
+}
+
 export const MOCK_NAV_TYPES: NavType[] = [
   {
     type_id: 1,
@@ -370,13 +390,22 @@ export const MOCK_VODS: VodDetail[] = [
       {
         from: 'short_mp4',
         player_info: { show: '短剧极速流', from: 'short_mp4' },
-        urls: [
-          { name: '第1集 意外相遇', url: TEST_STREAMS.mp4Blazes },
-          { name: '第2集 百日契约', url: TEST_STREAMS.mp4Escapes },
-          { name: '第3集 宴会风波', url: TEST_STREAMS.mp4Fun },
-          { name: '第4集 真相浮现', url: TEST_STREAMS.mp4Meltdowns },
-          { name: '第5集 终局告白', url: TEST_STREAMS.hlsMux },
-        ],
+        urls: buildShortEpisodes(36, 0, [
+          '第1集 意外相遇',
+          '第2集 百日契约',
+          '第3集 宴会风波',
+          '第4集 真相浮现',
+          '第5集 逆转打脸',
+        ]),
+      },
+      {
+        from: 'short_hls_bak',
+        player_info: { show: 'HLS超清备用', from: 'short_hls_bak' },
+        urls: buildShortEpisodes(36, 1, [
+          '第1集 意外相遇',
+          '第2集 百日契约',
+          '第3集 宴会风波',
+        ]),
       },
     ],
   },
@@ -410,12 +439,12 @@ export const MOCK_VODS: VodDetail[] = [
       {
         from: 'short_hls',
         player_info: { show: '短剧HLS', from: 'short_hls' },
-        urls: [
-          { name: '第1集 梦回1995', url: TEST_STREAMS.hlsBipBop },
-          { name: '第2集 第一桶金', url: TEST_STREAMS.mp4Escapes },
-          { name: '第3集 商海破局', url: TEST_STREAMS.mp4Blazes },
-          { name: '第4集 巅峰对决', url: TEST_STREAMS.mp4Fun },
-        ],
+        urls: buildShortEpisodes(18, 4, [
+          '第1集 梦回1995',
+          '第2集 第一桶金',
+          '第3集 商海破局',
+          '第4集 巅峰对决',
+        ]),
       },
     ],
   },
@@ -449,11 +478,11 @@ export const MOCK_VODS: VodDetail[] = [
       {
         from: 'short_mp4',
         player_info: { show: '短剧极速流', from: 'short_mp4' },
-        urls: [
-          { name: '第1集 寒夜冷宫', url: TEST_STREAMS.mp4Fun },
-          { name: '第2集 步步惊心', url: TEST_STREAMS.mp4Meltdowns },
-          { name: '第3集 金殿反击', url: TEST_STREAMS.mp4Blazes },
-        ],
+        urls: buildShortEpisodes(15, 3, [
+          '第1集 寒夜冷宫',
+          '第2集 步步惊心',
+          '第3集 金殿反击',
+        ]),
       },
     ],
   },
@@ -487,11 +516,11 @@ export const MOCK_VODS: VodDetail[] = [
       {
         from: 'short_mp4',
         player_info: { show: '短剧极速流', from: 'short_mp4' },
-        urls: [
-          { name: '第1集 十一点停电', url: TEST_STREAMS.mp4Meltdowns },
-          { name: '第2集 门缝纸条', url: TEST_STREAMS.mp4Escapes },
-          { name: '第3集 消失的邻居', url: TEST_STREAMS.hlsMux },
-        ],
+        urls: buildShortEpisodes(12, 5, [
+          '第1集 十一点停电',
+          '第2集 门缝纸条',
+          '第3集 消失的邻居',
+        ]),
       },
     ],
   },

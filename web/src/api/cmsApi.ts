@@ -150,9 +150,13 @@ export const cmsApi: CmsClient = {
   },
 
   async getShortFeed(params?: ShortFeedParams) {
+    const resolvedTypeIds =
+      params && 'type_ids' in params
+        ? params.type_ids || undefined
+        : DEFAULT_SHORT_TYPE_IDS || undefined;
     return requestJson<PaginatedRows<ShortFeedItem>>('vod/get_short_feed', {
       params: {
-        type_ids: params?.type_ids || DEFAULT_SHORT_TYPE_IDS || undefined,
+        type_ids: resolvedTypeIds,
         offset: params?.offset ?? 0,
         limit: params?.limit ?? 10,
         orderby: params?.orderby ?? 'time',

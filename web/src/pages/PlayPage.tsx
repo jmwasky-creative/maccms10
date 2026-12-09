@@ -246,14 +246,14 @@ export function PlayPage() {
           </h1>
         </div>
 
-        {isShort && (
+        {(isShort || episodes.length > 1) && (
           <Link
-            to={`/theater/${vodId}`}
+            to={`/theater/${vodId}?sid=${currentSid}&nid=${currentNid}`}
             data-focusable="true"
             className="inline-flex items-center gap-1.5 rounded-xl bg-rose-500/20 border border-rose-400/30 px-3.5 py-1.5 text-xs font-semibold text-rose-200 hover:bg-rose-500/30"
           >
             <Smartphone className="h-3.5 w-3.5" />
-            切换竖屏连播
+            切换竖屏滑集剧场
           </Link>
         )}
       </div>

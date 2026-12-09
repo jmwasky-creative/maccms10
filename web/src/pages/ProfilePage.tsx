@@ -139,7 +139,9 @@ export function ProfilePage() {
             {continueList.map((item) => {
               const isShort = isShortDramaVod(item.type_id);
               const playTo = isShort
-                ? `/theater/${item.vod_id}`
+                ? `/theater/${item.vod_id}?sid=${item.sid || 1}&nid=${item.nid || 1}${
+                    item.point > 3 && !item.finished ? `&startTime=${Math.floor(item.point)}` : ''
+                  }`
                 : `/play/${item.vod_id}/${item.sid || 1}/${item.nid || 1}`;
               return (
                 <div key={item.vod_id} className="relative group">

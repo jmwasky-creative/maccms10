@@ -20,7 +20,7 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { to: '/', label: '发现', icon: Compass },
-  { to: '/feed', label: '刷剧', icon: Flame },
+  { to: '/feed', label: '剧场', icon: Flame },
   { to: '/browse', label: '片库', icon: LayoutGrid },
   { to: '/search', label: '搜索', icon: Search },
   { to: '/profile', label: '我的', icon: User },
@@ -152,22 +152,35 @@ export function AppShell({ children }: { children: ReactNode }) {
           </header>
         )}
 
-        <main className={`flex-1 ${isFeed ? 'pb-16 md:pb-0' : 'pb-20 md:pb-8'}`}>
+        <main className={`flex-1 ${isFeed ? 'pb-[calc(4rem+var(--safe-bottom))] md:pb-0' : 'pb-20 md:pb-8'}`}>
           {children}
         </main>
 
-        {/* Mobile Bottom Tab Bar */}
-        <nav className="glass-nav fixed inset-x-0 bottom-0 z-40 flex items-center justify-around border-t border-white/10 pb-safe md:hidden">
+        {/* Mobile Bottom Tab Bar (Hongguo-style dark translucent bar on /feed) */}
+        <nav
+          className={`fixed inset-x-0 bottom-0 z-40 flex h-[calc(4rem+var(--safe-bottom))] items-start justify-around border-t pb-safe md:hidden ${
+            isFeed
+              ? 'bg-black/95 border-white/10 backdrop-blur-md'
+              : 'glass-nav border-white/10'
+          }`}
+        >
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
+            const isTheaterTab = item.to === '/feed';
             return (
               <NavLink
                 key={item.to}
                 to={item.to}
                 end={item.to === '/'}
                 className={({ isActive }) =>
-                  `flex flex-1 flex-col items-center justify-center gap-1 py-2 text-[11px] font-medium transition-colors ${
-                    isActive ? 'text-indigo-400' : 'text-gray-400 hover:text-gray-200'
+                  `flex h-16 flex-1 flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors ${
+                    isActive
+                      ? isTheaterTab
+                        ? 'text-rose-400'
+                        : 'text-indigo-400'
+                      : isFeed
+                        ? 'text-white/60 hover:text-white/90'
+                        : 'text-gray-400 hover:text-gray-200'
                   }`
                 }
               >

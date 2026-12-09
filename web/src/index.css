@@ -93,3 +93,90 @@ body.tv-mode {
 body.tv-mode .tv-hide-hover:hover {
   transform: none;
 }
+
+/* Hongguo Theater / VePlayer-style immersive short drama utilities */
+.short-swiper-host {
+  background-color: transparent !important;
+  width: 100% !important;
+  height: 100% !important;
+  position: relative !important;
+}
+
+.short-swiper-host > :not(video) {
+  display: none !important;
+}
+
+.short-swiper-host video {
+  width: 100% !important;
+  height: 100% !important;
+  display: block !important;
+  background-color: transparent !important;
+}
+
+.short-swiper-host.short-fit-cover video {
+  object-fit: cover !important;
+}
+
+.short-swiper-host.short-fit-contain video {
+  object-fit: contain !important;
+}
+
+@keyframes eq-bar {
+  0%, 100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.playing-eq-bar {
+  transform-origin: bottom;
+  animation: eq-bar 0.75s ease-in-out infinite;
+}
+
+.playing-eq-bar:nth-child(2) {
+  animation-delay: 0.18s;
+}
+
+.playing-eq-bar:nth-child(3) {
+  animation-delay: 0.36s;
+}
+
+@keyframes heart-pop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.35) rotate(-12deg);
+  }
+  28% {
+    opacity: 1;
+    transform: translate(-50%, -62%) scale(1.18) rotate(6deg);
+  }
+  65% {
+    opacity: 0.95;
+    transform: translate(-50%, -88%) scale(1) rotate(-4deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -135%) scale(1.25) rotate(0deg);
+  }
+}
+
+.animate-heart-pop {
+  animation: heart-pop 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes swipe-hint-float {
+  0%, 100% {
+    transform: translateY(0);
+    opacity: 0.85;
+  }
+  50% {
+    transform: translateY(-6px);
+    opacity: 1;
+  }
+}
+
+.animate-swipe-hint {
+  animation: swipe-hint-float 1.5s ease-in-out infinite;
+}

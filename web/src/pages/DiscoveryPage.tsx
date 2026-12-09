@@ -125,10 +125,18 @@ export function DiscoveryPage() {
           <Link
             to="/feed"
             data-focusable="true"
-            className="inline-flex items-center gap-2 rounded-xl bg-rose-500/15 border border-rose-400/30 px-4 py-2 text-xs sm:text-sm font-semibold text-rose-200 hover:bg-rose-500/25 transition-colors"
+            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-rose-500/25 to-orange-500/20 border border-rose-400/40 px-4 py-2 text-xs sm:text-sm font-semibold text-rose-100 hover:from-rose-500/35 hover:to-orange-500/30 transition-all shadow-md shadow-rose-950/30"
           >
-            <Flame className="h-4 w-4 text-rose-400" />
-            短剧竖屏沉浸流
+            <Flame className="h-4 w-4 text-rose-400 fill-current" />
+            红果剧场 · 上下滑刷短剧
+          </Link>
+          <Link
+            to="/feed?tab=square"
+            data-focusable="true"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-white/5 border border-white/10 px-3.5 py-2 text-xs sm:text-sm font-medium text-gray-200 hover:bg-white/10 transition-colors"
+          >
+            <Play className="h-3.5 w-3.5 text-rose-400" />
+            短剧广场
           </Link>
           <Link
             to="/browse"
@@ -142,7 +150,7 @@ export function DiscoveryPage() {
             <Link
               to={`/browse?type_id=${shortDramaCategory.type_id}`}
               data-focusable="true"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-white/5 border border-white/10 px-3.5 py-2 text-xs sm:text-sm font-medium text-gray-300 hover:bg-white/10 transition-colors"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-xl bg-white/5 border border-white/10 px-3.5 py-2 text-xs sm:text-sm font-medium text-gray-300 hover:bg-white/10 transition-colors"
             >
               <Play className="h-3.5 w-3.5 text-indigo-400" />
               {shortDramaCategory.type_name}
@@ -167,7 +175,13 @@ export function DiscoveryPage() {
               >
                 <TitleCard
                   vod={vod}
-                  to={`/play/${progress.vod_id}/${progress.sid || 1}/${progress.nid || 1}`}
+                  to={
+                    isShortDramaVod(progress.type_id)
+                      ? `/theater/${progress.vod_id}?sid=${progress.sid || 1}&nid=${progress.nid || 1}${
+                          progress.point > 3 ? `&startTime=${Math.floor(progress.point)}` : ''
+                        }`
+                      : `/play/${progress.vod_id}/${progress.sid || 1}/${progress.nid || 1}`
+                  }
                   progressPercent={pct}
                   subtitle={
                     progress.episode_name
@@ -214,12 +228,14 @@ export function DiscoveryPage() {
         const q = categoryQueries[idx];
         const rows = q?.data?.rows ?? [];
         if (rows.length === 0 && !q?.isLoading) return null;
+        const isShortCat = isShortDramaVod(cat.type_id);
 
         return (
           <MediaSlider
             key={cat.type_id}
-            title={cat.type_name}
-            moreTo={`/browse?type_id=${cat.type_id}`}
+            title={isShortCat ? `${cat.type_name} · 红果剧场` : cat.type_name}
+            moreTo={isShortCat ? '/feed?tab=square' : `/browse?type_id=${cat.type_id}`}
+            moreLabel={isShortCat ? '进入剧场' : '查看全部'}
           >
             {q?.isLoading
               ? Array.from({ length: 7 }).map((_, i) => (
@@ -233,7 +249,10 @@ export function DiscoveryPage() {
                     key={vod.vod_id}
                     className="w-36 sm:w-44 md:w-48 shrink-0 snap-start"
                   >
-                    <TitleCard vod={vod} />
+                    <TitleCard
+                      vod={vod}
+                      to={isShortCat ? `/theater/${vod.vod_id}` : undefined}
+                    />
                   </div>
                 ))}
           </MediaSlider>

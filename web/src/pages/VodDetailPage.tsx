@@ -134,6 +134,11 @@ export function VodDetailPage() {
   const playSid = savedProgress?.sid ? savedProgress.sid : selectedSourceIdx + 1;
   const playNid = savedProgress?.nid ? savedProgress.nid : 1;
   const playUrl = `/play/${detail.vod_id}/${playSid}/${playNid}`;
+  const theaterResumeUrl = `/theater/${detail.vod_id}?sid=${playSid}&nid=${playNid}${
+    savedProgress && !savedProgress.finished && savedProgress.point > 3
+      ? `&startTime=${Math.floor(savedProgress.point)}`
+      : ''
+  }`;
 
   return (
     <div className="pb-16">
@@ -237,37 +242,50 @@ export function VodDetailPage() {
 
               {/* Action Buttons */}
               <div className="flex flex-wrap items-center gap-3 pt-2">
-                <Link
-                  to={playUrl}
-                  data-focusable="true"
-                  className="inline-flex items-center gap-2 rounded-xl bg-indigo-500 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-500/35 hover:bg-indigo-400 transition-colors"
-                >
-                  <Play className="h-4 w-4 fill-current" />
-                  {savedProgress
-                    ? `继续播放 ${savedProgress.episode_name || `第${savedProgress.nid}集`}`
-                    : '立即播放'}
-                </Link>
-
                 {isShortDrama ? (
-                  <Link
-                    to={`/theater/${detail.vod_id}`}
-                    data-focusable="true"
-                    className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-rose-500 to-pink-500 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-rose-500/30 hover:from-rose-400 hover:to-pink-400 transition-all"
-                  >
-                    <Smartphone className="h-4 w-4" />
-                    竖屏沉浸连播
-                  </Link>
-                ) : (
-                  episodes.length > 0 && (
+                  <>
                     <Link
-                      to={`/theater/${detail.vod_id}`}
+                      to={theaterResumeUrl}
+                      data-focusable="true"
+                      className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-rose-500 to-orange-500 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-rose-500/35 hover:from-rose-400 hover:to-orange-400 transition-all"
+                    >
+                      <Smartphone className="h-4 w-4" />
+                      {savedProgress
+                        ? `继续剧场连播 ${savedProgress.episode_name || `第${savedProgress.nid}集`}`
+                        : '进入红果剧场 · 上下滑集'}
+                    </Link>
+                    <Link
+                      to={playUrl}
                       data-focusable="true"
                       className="inline-flex items-center gap-2 rounded-xl bg-gray-800/80 px-4 py-2.5 text-sm font-medium text-gray-200 border border-white/15 hover:bg-gray-700/80 transition-colors"
                     >
-                      <Smartphone className="h-4 w-4 text-rose-400" />
-                      竖屏连播
+                      <Play className="h-4 w-4 fill-current" />
+                      横屏播放
                     </Link>
-                  )
+                  </>
+                ) : (
+                  <>
+                    <Link
+                      to={playUrl}
+                      data-focusable="true"
+                      className="inline-flex items-center gap-2 rounded-xl bg-indigo-500 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-500/35 hover:bg-indigo-400 transition-colors"
+                    >
+                      <Play className="h-4 w-4 fill-current" />
+                      {savedProgress
+                        ? `继续播放 ${savedProgress.episode_name || `第${savedProgress.nid}集`}`
+                        : '立即播放'}
+                    </Link>
+                    {episodes.length > 0 && (
+                      <Link
+                        to={theaterResumeUrl}
+                        data-focusable="true"
+                        className="inline-flex items-center gap-2 rounded-xl bg-gray-800/80 px-4 py-2.5 text-sm font-medium text-gray-200 border border-white/15 hover:bg-gray-700/80 transition-colors"
+                      >
+                        <Smartphone className="h-4 w-4 text-rose-400" />
+                        竖屏滑集剧场
+                      </Link>
+                    )}
+                  </>
                 )}
 
                 <button
@@ -346,11 +364,17 @@ export function VodDetailPage() {
                 return (
                   <Link
                     key={`${sid}-${nid}-${ep.name}`}
-                    to={`/play/${detail.vod_id}/${sid}/${nid}`}
+                    to={
+                      isShortDrama
+                        ? `/theater/${detail.vod_id}?sid=${sid}&nid=${nid}`
+                        : `/play/${detail.vod_id}/${sid}/${nid}`
+                    }
                     data-focusable="true"
                     className={`truncate rounded-xl px-3 py-2.5 text-center text-xs font-medium border transition-colors ${
                       isCurrentSaved
-                        ? 'bg-indigo-500/25 border-indigo-400 text-indigo-200'
+                        ? isShortDrama
+                          ? 'bg-rose-500/25 border-rose-400 text-rose-200'
+                          : 'bg-indigo-500/25 border-indigo-400 text-indigo-200'
                         : 'bg-gray-800/75 border-white/10 text-gray-200 hover:bg-indigo-500/20 hover:border-indigo-400/50 hover:text-white'
                     }`}
                   >

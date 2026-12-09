@@ -1101,10 +1101,13 @@ class Vod extends Base
     }
 
     /**
-     * 判断 URL 是否为 http(s) 直链 m3u8/mp4
+     * 判断 URL 是否为 http(s) 直链 m3u8/mp4 或合规 YouTube 视频地址
      */
     protected function isDirectPlayableUrl($url)
     {
+        if ($this->isYouTubeHttpUrl($url)) {
+            return true;
+        }
         $parts = parse_url((string)$url);
         if (!is_array($parts)) {
             return false;
@@ -1115,6 +1118,51 @@ class Vod extends Base
         }
         $path = (string)($parts['path'] ?? '');
         return (bool)preg_match('/\.(m3u8|mp4)$/i', $path);
+    }
+
+    /**
+     * 校验是否为官方白名单域名下的有效 YouTube 视频链接
+     */
+    protected function isYouTubeHttpUrl($url)
+    {
+        $parts = parse_url(trim((string)$url));
+        if (!is_array($parts)) {
+            return false;
+        }
+        $scheme = strtolower((string)($parts['scheme'] ?? ''));
+        if (!in_array($scheme, ['http', 'https'], true)) {
+            return false;
+        }
+        $host = strtolower((string)($parts['host'] ?? ''));
+        $allowedHosts = [
+            'youtube.com',
+            'www.youtube.com',
+            'm.youtube.com',
+            'music.youtube.com',
+            'youtu.be',
+            'www.youtu.be',
+            'youtube-nocookie.com',
+            'www.youtube-nocookie.com',
+        ];
+        if (!in_array($host, $allowedHosts, true)) {
+            return false;
+        }
+
+        $path = trim((string)($parts['path'] ?? ''), '/');
+        $segments = $path === '' ? [] : explode('/', $path);
+        $vid = '';
+
+        if ($host === 'youtu.be' || $host === 'www.youtu.be') {
+            $vid = $segments[0] ?? '';
+        } elseif ($path === 'watch') {
+            $query = [];
+            parse_str((string)($parts['query'] ?? ''), $query);
+            $vid = (string)($query['v'] ?? '');
+        } elseif (count($segments) >= 2 && in_array($segments[0], ['shorts', 'embed', 'live'], true)) {
+            $vid = $segments[1] ?? '';
+        }
+
+        return (bool)preg_match('/^[a-zA-Z0-9_-]{11}$/', $vid);
     }
 
     /**

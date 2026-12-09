@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Star } from 'lucide-react';
 import { isShortDramaVod } from '@/api';
+import { isYouTubeThumbnailUrl } from '@/utils/youtube';
 import type { VodItem } from '@/types/cms';
 
 interface ApplePosterCardProps {
@@ -31,6 +32,8 @@ export function ApplePosterCard({
     aspect === 'wide' && vod.vod_pic_slide?.trim()
       ? vod.vod_pic_slide
       : vod.vod_pic;
+  const isYtThumb = isYouTubeThumbnailUrl(mediaUrl);
+  const useWideAspect = aspect === 'wide' || (isYtThumb && !isShort);
 
   return (
     <Link
@@ -40,7 +43,7 @@ export function ApplePosterCard({
     >
       <div
         className={`relative w-full overflow-hidden rounded-2xl transition-all duration-300 group-hover:scale-[1.015] ${
-          aspect === 'wide' ? 'aspect-[16/10]' : 'aspect-[2/3]'
+          useWideAspect ? 'aspect-[16/10]' : 'aspect-[2/3]'
         } ${
           isDark
             ? 'bg-[#1c1c1e] shadow-lg shadow-black/40'
@@ -74,7 +77,7 @@ export function ApplePosterCard({
 
         {isShort && (
           <span className="pointer-events-none absolute bottom-2.5 left-2.5 rounded-full bg-[#ff3b30]/90 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-sm">
-            短剧
+            {isYtThumb ? '科普短片' : '短剧'}
           </span>
         )}
 

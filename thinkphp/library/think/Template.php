@@ -1041,6 +1041,41 @@ class Template
     }
 
     /**
+     * 把后台模板里「爬回项目根」的 include 解析到真实文件。
+     *
+     * 只接受以若干 ../ 开头、随后落在 application/admin/view 或 view_new 下、
+     * 且剩余路径不再包含 .. 的名字。其它 include 仍相对 view_path 解析。
+     *
+     * @param string $template 已按 view_depr 归一的模板名（无后缀）
+     * @param string $suffix   带点的后缀，例如 .html
+     * @return string|false
+     */
+    private function resolveAdminViewInclude($template, $suffix)
+    {
+        if (!defined('ROOT_PATH')) {
+            return false;
+        }
+        $rel = str_replace('\\', '/', (string) $template);
+        if (!preg_match('#^(?:\.\./)+application/admin/view(?:_new)?/#', $rel)) {
+            return false;
+        }
+        $rel = preg_replace('#^(?:\.\./)+#', '', $rel);
+        if (!is_string($rel) || $rel === '' || strpos($rel, '..') !== false) {
+            return false;
+        }
+        $full = rtrim(ROOT_PATH, '/\\') . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $rel) . $suffix;
+        $real = realpath($full);
+        if (!$real || !is_file($real)) {
+            return false;
+        }
+        $root = realpath(ROOT_PATH);
+        if (!$root || strpos($real, rtrim($root, '/\\') . DIRECTORY_SEPARATOR) !== 0) {
+            return false;
+        }
+        return $real;
+    }
+
+    /**
      * 解析模板文件名
      * @access private
      * @param  string $template 文件名
@@ -1057,13 +1092,23 @@ class Template
             } else {
                 $template = str_replace(['/', ':'], $this->config['view_depr'], substr($template, 1));
             }
-            if ($this->config['view_base']) {
-                $module = isset($module) ? $module : Request::instance()->module();
-                $path   = $this->config['view_base'] . ($module ? $module . DS : '');
+            $suffix = '.' . ltrim($this->config['view_suffix'], '.');
+            // 后台 view_new 的 include 写成 ../../../application/admin/view_new/...，
+            // 用来从 application/admin/view_new 爬回项目根。后台请求里 template.view_path
+            // 仍指向前台主题（template/<theme>/<html>/），再把这段相对路径拼上去，
+            // 查找位置就落到主题目录里，browser_ie_block 等文件实际存在也会报不存在，登录页空白。
+            $anchored = $this->resolveAdminViewInclude($template, $suffix);
+            if ($anchored) {
+                $template = $anchored;
             } else {
-                $path = isset($module) ? APP_PATH . $module . DS . basename($this->config['view_path']) . DS : $this->config['view_path'];
+                if ($this->config['view_base']) {
+                    $module = isset($module) ? $module : Request::instance()->module();
+                    $path   = $this->config['view_base'] . ($module ? $module . DS : '');
+                } else {
+                    $path = isset($module) ? APP_PATH . $module . DS . basename($this->config['view_path']) . DS : $this->config['view_path'];
+                }
+                $template = realpath($path . $template . $suffix);
             }
-            $template = realpath($path . $template . '.' . ltrim($this->config['view_suffix'], '.'));
         }
 
         if (is_file($template)) {

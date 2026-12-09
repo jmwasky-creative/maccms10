@@ -1,0 +1,358 @@
+/*
+ * Skin presets. Only palette tokens are remapped, so every existing
+ * bg-indigo-* / text-gray-* / rose-* utility follows the active skin.
+ * Default (no data-theme) keeps the original indigo/slate look.
+ */
+
+:root[data-theme='gold'] {
+  --bg-canvas: #0e0b09;
+  --bg-surface: #1c1714;
+  --bg-elevated: #2a221d;
+  --bg-feed: #0b0907;
+  --bg-glass: rgba(14, 11, 9, 0.8);
+  --accent-primary: #d9952b;
+  --accent-primary-hover: #f0b44e;
+  --accent-glow: rgba(217, 149, 43, 0.45);
+  --hot-glow: rgba(229, 72, 77, 0.8);
+
+  --color-gray-50: #fafaf9;
+  --color-gray-100: #f5f1ec;
+  --color-gray-200: #e8e1d8;
+  --color-gray-300: #d4cabd;
+  --color-gray-400: #a69a8b;
+  --color-gray-500: #7a6f63;
+  --color-gray-600: #574e45;
+  --color-gray-700: #3b332c;
+  --color-gray-800: #261f1a;
+  --color-gray-900: #171210;
+  --color-gray-950: #0c0a08;
+
+  --color-indigo-50: #fff9eb;
+  --color-indigo-100: #fdefc8;
+  --color-indigo-200: #f8dc96;
+  --color-indigo-300: #f0c46a;
+  --color-indigo-400: #e3a843;
+  --color-indigo-500: #c98a24;
+  --color-indigo-600: #a86f17;
+  --color-indigo-700: #855413;
+  --color-indigo-800: #643f12;
+  --color-indigo-900: #4a2f0f;
+  --color-indigo-950: #2a1906;
+
+  --color-rose-200: #fecdc9;
+  --color-rose-300: #fca29b;
+  --color-rose-400: #f7766e;
+  --color-rose-500: #e5484d;
+  --color-orange-500: #f59e0b;
+}
+
+:root[data-theme='aurora'] {
+  --bg-canvas: #07151a;
+  --bg-surface: #0f242b;
+  --bg-elevated: #173139;
+  --bg-feed: #051014;
+  --bg-glass: rgba(7, 21, 26, 0.8);
+  --accent-primary: #14b8a6;
+  --accent-primary-hover: #2dd4bf;
+  --accent-glow: rgba(45, 212, 191, 0.45);
+  --hot-glow: rgba(236, 72, 153, 0.8);
+
+  --color-gray-50: #f2fbfb;
+  --color-gray-100: #e6f4f3;
+  --color-gray-200: #cfe5e4;
+  --color-gray-300: #a9c9c8;
+  --color-gray-400: #7ea3a3;
+  --color-gray-500: #5a7c7d;
+  --color-gray-600: #405e60;
+  --color-gray-700: #294347;
+  --color-gray-800: #182e33;
+  --color-gray-900: #0d1e22;
+  --color-gray-950: #061215;
+
+  --color-indigo-50: #effefb;
+  --color-indigo-100: #c8fff4;
+  --color-indigo-200: #99f6e4;
+  --color-indigo-300: #5eead4;
+  --color-indigo-400: #2dd4bf;
+  --color-indigo-500: #0fa596;
+  --color-indigo-600: #0d857a;
+  --color-indigo-700: #0f6a63;
+  --color-indigo-800: #115550;
+  --color-indigo-900: #134642;
+  --color-indigo-950: #032a28;
+
+  --color-rose-200: #fbcfe8;
+  --color-rose-300: #f9a8d4;
+  --color-rose-400: #f472b6;
+  --color-rose-500: #ec4899;
+  --color-orange-500: #a855f7;
+}
+
+:root[data-theme='gold'] .bg-indigo-500 {
+  background-image: linear-gradient(135deg, #f3c76b 0%, #d39a33 45%, #a86f17 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 240, 200, 0.45);
+  text-shadow: 0 1px 1px rgba(60, 35, 5, 0.35);
+}
+
+:root[data-theme='aurora'] .bg-indigo-500 {
+  background-image: linear-gradient(135deg, #2dd4bf 0%, #0fa596 55%, #0e7490 100%);
+  box-shadow: 0 0 18px rgba(45, 212, 191, 0.35);
+}
+
+:root[data-theme='aurora'] .from-rose-500 {
+  box-shadow: 0 0 16px rgba(236, 72, 153, 0.45);
+}
+
+:root[data-theme='gold'] .glass-nav,
+:root[data-theme='aurora'] .glass-nav {
+  background: var(--bg-glass);
+}
+
+:root[data-theme='gold'] .glass-panel {
+  background: rgba(38, 31, 26, 0.72);
+}
+
+:root[data-theme='aurora'] .glass-panel {
+  background: rgba(24, 46, 51, 0.72);
+}
+
+/*
+ * Light skin. Browse pages (data-surface="page") flip to a white canvas.
+ * Video surfaces keep the dark palette, because their type sits on the picture.
+ * Solid buttons and dark badges opt back into white type via --fg-strong / --hair.
+ */
+:root[data-theme='light'] {
+  --bg-canvas: #f6f7fb;
+  --accent-primary: #4f46e5;
+  --accent-primary-hover: #6366f1;
+  --accent-glow: rgba(79, 70, 229, 0.28);
+}
+
+:root[data-theme='light'] [data-surface='video'] {
+  --bg-canvas: #111827;
+  --bg-surface: #1f2937;
+  --bg-elevated: #283548;
+  --bg-feed: #0d111a;
+  --bg-glass: rgba(17, 24, 39, 0.78);
+}
+
+:root[data-theme='light'] [data-surface='page'] {
+  --bg-surface: #ffffff;
+  --bg-elevated: #eef0f6;
+  --bg-glass: rgba(255, 255, 255, 0.88);
+  --fg-strong: #0f172a;
+  --hair: 15 23 42;
+
+  --color-gray-50: #0f172a;
+  --color-gray-100: #111827;
+  --color-gray-200: #1f2937;
+  --color-gray-300: #374151;
+  --color-gray-400: #6b7280;
+  --color-gray-500: #9ca3af;
+  --color-gray-600: #d1d5db;
+  --color-gray-700: #e4e7ef;
+  --color-gray-800: #eef0f6;
+  --color-gray-900: #f8f9fc;
+  --color-gray-950: #0f172a;
+
+  --color-indigo-200: #3730a3;
+  --color-indigo-300: #4338ca;
+  --color-indigo-400: #4f46e5;
+  --color-indigo-500: #4f46e5;
+  --color-emerald-200: #065f46;
+  --color-emerald-300: #047857;
+  --color-amber-200: #92400e;
+  --color-amber-300: #b45309;
+  --color-rose-100: #9f1239;
+  --color-rose-200: #be123c;
+}
+
+:root[data-theme='light'] [data-surface='page'] .glass-nav {
+  background: var(--bg-glass);
+  border-color: rgb(15 23 42 / 0.08);
+  box-shadow: 0 1px 0 rgb(15 23 42 / 0.04);
+}
+
+:root[data-theme='light'] [data-surface='page'] .glass-panel {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgb(15 23 42 / 0.08);
+  box-shadow: 0 8px 24px rgb(15 23 42 / 0.06);
+}
+
+:root[data-theme='light'] [data-surface='page'] :is(
+  .text-white,
+  .hover\:text-white:hover
+) {
+  color: var(--fg-strong);
+}
+
+:root[data-theme='light'] [data-surface='page'] :is(.text-white\/95) {
+  color: color-mix(in srgb, var(--fg-strong) 95%, transparent);
+}
+:root[data-theme='light'] [data-surface='page'] :is(.text-white\/90, .hover\:text-white\/90:hover) {
+  color: color-mix(in srgb, var(--fg-strong) 90%, transparent);
+}
+:root[data-theme='light'] [data-surface='page'] :is(.text-white\/85, .hover\:text-white\/85:hover) {
+  color: color-mix(in srgb, var(--fg-strong) 85%, transparent);
+}
+:root[data-theme='light'] [data-surface='page'] :is(.text-white\/80) {
+  color: color-mix(in srgb, var(--fg-strong) 80%, transparent);
+}
+:root[data-theme='light'] [data-surface='page'] :is(.text-white\/70) {
+  color: color-mix(in srgb, var(--fg-strong) 70%, transparent);
+}
+:root[data-theme='light'] [data-surface='page'] :is(.text-white\/60) {
+  color: color-mix(in srgb, var(--fg-strong) 60%, transparent);
+}
+:root[data-theme='light'] [data-surface='page'] :is(.text-white\/40) {
+  color: color-mix(in srgb, var(--fg-strong) 40%, transparent);
+}
+
+:root[data-theme='light'] [data-surface='page'] :is(.bg-white\/5, .hover\:bg-white\/5:hover) {
+  background-color: rgb(var(--hair) / 0.04);
+}
+:root[data-theme='light'] [data-surface='page'] :is(.bg-white\/10, .hover\:bg-white\/10:hover) {
+  background-color: rgb(var(--hair) / 0.06);
+}
+:root[data-theme='light'] [data-surface='page'] :is(.bg-white\/15, .hover\:bg-white\/15:hover) {
+  background-color: rgb(var(--hair) / 0.08);
+}
+:root[data-theme='light'] [data-surface='page'] :is(.bg-white\/20, .hover\:bg-white\/20:hover) {
+  background-color: rgb(var(--hair) / 0.1);
+}
+:root[data-theme='light'] [data-surface='page'] :is(.bg-white\/25) {
+  background-color: rgb(var(--hair) / 0.12);
+}
+:root[data-theme='light'] [data-surface='page'] :is(.bg-white\/30) {
+  background-color: rgb(var(--hair) / 0.16);
+}
+:root[data-theme='light'] [data-surface='page'] :is(.hover\:bg-white\/50:hover) {
+  background-color: rgb(var(--hair) / 0.28);
+}
+
+:root[data-theme='light'] [data-surface='page'] :is(.border-white\/5) {
+  border-color: rgb(var(--hair) / 0.06);
+}
+:root[data-theme='light'] [data-surface='page'] :is(.border-white\/10) {
+  border-color: rgb(var(--hair) / 0.1);
+}
+:root[data-theme='light'] [data-surface='page'] :is(.border-white\/15) {
+  border-color: rgb(var(--hair) / 0.12);
+}
+:root[data-theme='light'] [data-surface='page'] :is(.border-white\/20, .hover\:border-white\/20:hover) {
+  border-color: rgb(var(--hair) / 0.16);
+}
+:root[data-theme='light'] [data-surface='page'] .divide-white\/5 > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgb(var(--hair) / 0.08);
+}
+
+/* Solid buttons, score chips and dark badges keep white type and light borders. */
+:root[data-theme='light'] [data-surface='page'] :is(
+  [class~='bg-indigo-500'],
+  [class~='bg-indigo-500/90'],
+  [class~='bg-indigo-600/90'],
+  [class~='bg-rose-500'],
+  [class~='bg-rose-500/85'],
+  [class~='bg-rose-500/90'],
+  [class~='bg-rose-400'],
+  [class~='bg-rose-600'],
+  [class~='bg-amber-500/90'],
+  [class~='from-rose-500'],
+  [class~='from-rose-400'],
+  [class~='bg-black'],
+  [class~='bg-black/40'],
+  [class~='bg-black/45'],
+  [class~='bg-black/50'],
+  [class~='bg-black/55'],
+  [class~='bg-black/60'],
+  [class~='bg-black/65'],
+  [class~='bg-black/70'],
+  [class~='bg-black/75'],
+  [class~='bg-black/80'],
+  [class~='bg-black/95']
+) {
+  --fg-strong: #fff;
+  --hair: 255 255 255;
+  --color-gray-100: #f3f4f6;
+  --color-gray-200: #e5e7eb;
+  --color-gray-300: #d1d5db;
+  --color-gray-400: #9ca3af;
+  --color-rose-100: #ffe4e6;
+  --color-rose-200: #fecdd3;
+}
+
+/* ============================================================================
+ * Apple Official Website Style (data-theme='apple')
+ * Classic alternating pure-white (#ffffff) / soft-gray (#f5f5f7) / dark (#000000)
+ * showcases with Apple Blue (#0071e3) pills, while keeping [data-surface='video']
+ * pure black for Hongguo short-drama and cinema immersion.
+ * ============================================================================ */
+
+:root[data-theme='apple'] {
+  --bg-canvas: #ffffff;
+  --bg-surface: #f5f5f7;
+  --bg-elevated: #ffffff;
+  --bg-feed: #000000;
+  --bg-glass: rgba(251, 251, 253, 0.82);
+  --border-subtle: rgba(0, 0, 0, 0.08);
+  --accent-primary: #0071e3;
+  --accent-primary-hover: #0077ed;
+  --accent-glow: rgba(0, 113, 227, 0.28);
+  --hot-glow: rgba(255, 59, 48, 0.78);
+  --apple-ink: #1d1d1f;
+  --apple-muted: #6e6e73;
+  --apple-blue: #0071e3;
+  --apple-blue-hover: #0077ed;
+}
+
+:root[data-theme='apple'] [data-surface='video'] {
+  --bg-canvas: #000000;
+  --bg-surface: #161617;
+  --bg-elevated: #1d1d1f;
+  --bg-feed: #000000;
+  --bg-glass: rgba(22, 22, 23, 0.82);
+  color: #f5f5f7;
+}
+
+:root[data-theme='apple'] [data-surface='page'] {
+  background-color: #ffffff;
+  color: #1d1d1f;
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text',
+    'PingFang SC', 'Hiragino Sans GB', 'Helvetica Neue', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+:root[data-theme='apple'] .apple-glass-bar {
+  background: rgba(251, 251, 253, 0.82);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+}
+
+:root[data-theme='apple'] .apple-dock-bar {
+  background: rgba(245, 245, 247, 0.86);
+  backdrop-filter: saturate(180%) blur(24px);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+:root[data-theme='apple'] .apple-dark-stage {
+  background-color: #000000;
+  color: #f5f5f7;
+}
+
+:root[data-theme='apple'] .apple-soft-stage {
+  background-color: #f5f5f7;
+  color: #1d1d1f;
+}
+
+:root[data-theme='apple'].tv-mode [data-focusable='true']:focus,
+:root[data-theme='apple'] body.tv-mode [data-focusable='true']:focus,
+:root[data-theme='apple'] body.tv-mode [data-focusable='true'][data-tv-focused='true'] {
+  outline: none;
+  box-shadow:
+    0 0 0 3px #0071e3,
+    0 10px 26px rgba(0, 113, 227, 0.28);
+  transform: scale(1.025);
+  z-index: 25;
+}

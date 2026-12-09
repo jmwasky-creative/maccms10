@@ -11,7 +11,7 @@ class Vod extends Validate
         'id'     => 'number|between:0,' . PHP_INT_MAX,
         'offset'     => 'number|between:0,' . PHP_INT_MAX,
         'limit'      => 'number|between:1,500',
-        'orderby'    => 'in:hits,up,pubdate,hits_week,hits_month,hits_day,score',
+        'orderby'    => 'in:time,hits,up,pubdate,hits_week,hits_month,hits_day,score',
         'type_id'    => 'number|between:0,' . PHP_INT_MAX,
         'vod_letter' => 'max:10',
         'vod_name'   => 'max:50',

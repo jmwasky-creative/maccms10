@@ -1,0 +1,415 @@
+{include file="../../../application/admin/view_new/public/head" /}
+
+<style>
+  .webapp-card {
+    background: #fff;
+    border: 1px solid #e6e8eb;
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .webapp-card-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #1d1d1f;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #f0f2f5;
+  }
+  .webapp-list-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border: 1px solid #eceef2;
+    border-radius: 6px;
+    margin-bottom: 8px;
+    background: #fafafa;
+  }
+  .webapp-list-row input[type="text"] {
+    flex: 1;
+    height: 30px;
+    padding: 0 10px;
+    border: 1px solid #dcdfe6;
+    border-radius: 4px;
+    background: #fff;
+    font-size: 13px;
+  }
+  .webapp-preset-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .webapp-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 16px;
+  }
+</style>
+
+<div class="page-container p10">
+  <form class="layui-form layui-form-pane" method="post" action="">
+    <input type="hidden" name="__token__" value="{$Request.token}" />
+    <input type="hidden" id="apple_layout_json" name="apple_layout_json" value="" />
+
+    <div class="webapp-card">
+      <div class="webapp-card-title">全局皮肤设置（作用于独立前端 web/）</div>
+
+      <div class="layui-form-item">
+        <label class="layui-form-label">全站默认皮肤：</label>
+        <div class="layui-input-inline" style="width: 260px;">
+          <select name="default_skin" lay-filter="defaultSkin">
+            <option value="default" {if condition="$webapp_config['default_skin'] eq 'default'"}selected{/if}>默认暗色 (Seerr)</option>
+            <option value="gold" {if condition="$webapp_config['default_skin'] eq 'gold'"}selected{/if}>鎏金暗夜 (Gold)</option>
+            <option value="aurora" {if condition="$webapp_config['default_skin'] eq 'aurora'"}selected{/if}>极光青 (Aurora)</option>
+            <option value="light" {if condition="$webapp_config['default_skin'] eq 'light'"}selected{/if}>白底靛蓝 (Light)</option>
+            <option value="apple" {if condition="$webapp_config['default_skin'] eq 'apple'"}selected{/if}>Apple 官网风 (Apple)</option>
+          </select>
+        </div>
+        <div class="layui-form-mid layui-word-aux">前端启动时自动拉取 `/api.php/config/get_web_app` 应用此皮肤。</div>
+      </div>
+
+      <div class="layui-form-item">
+        <label class="layui-form-label">访客自选皮肤：</label>
+        <div class="layui-input-block">
+          <input type="checkbox" name="allow_user_skin" value="1" lay-skin="switch" lay-text="允许|锁定" {if condition="$webapp_config['allow_user_skin'] eq '1'"}checked{/if}>
+          <div style="float: none;" class="layui-form-mid layui-word-aux">关闭后将隐藏前台个人中心的主题皮肤切换卡片，统一由后台控制。</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="webapp-card">
+      <div class="webapp-card-title">Apple 官网风格按钮与布局编排（仅 `apple` 皮肤生效）</div>
+
+      <div class="webapp-preset-bar">
+        <button type="button" class="layui-btn layui-btn-sm layui-btn-normal" data-preset="editorial">套用预设：官网编排</button>
+        <button type="button" class="layui-btn layui-btn-sm layui-btn-primary" data-preset="tv-plus">套用预设：TV+ 观影</button>
+        <button type="button" class="layui-btn layui-btn-sm layui-btn-primary" data-preset="compact">套用预设：悬浮 Dock</button>
+      </div>
+
+      <div class="layui-row layui-col-space15" style="margin-bottom: 12px;">
+        <div class="layui-col-md3">
+          <label class="layui-form-label">导航栏位置</label>
+          <div class="layui-input-block">
+            <select id="wa_navPosition" lay-filter="waSelect">
+              <option value="top">顶部居中</option>
+              <option value="top-left">顶部靠左</option>
+              <option value="dock">底部悬浮 Dock</option>
+            </select>
+          </div>
+        </div>
+        <div class="layui-col-md3">
+          <label class="layui-form-label">Hero 对齐</label>
+          <div class="layui-input-block">
+            <select id="wa_heroAlign" lay-filter="waSelect">
+              <option value="center">居中对齐</option>
+              <option value="left">左对齐</option>
+            </select>
+          </div>
+        </div>
+        <div class="layui-col-md3">
+          <label class="layui-form-label">按钮圆角</label>
+          <div class="layui-input-block">
+            <select id="wa_buttonShape" lay-filter="waSelect">
+              <option value="pill">全圆角胶囊</option>
+              <option value="rounded">圆角矩形</option>
+            </select>
+          </div>
+        </div>
+        <div class="layui-col-md3">
+          <label class="layui-form-label">快捷入口区</label>
+          <div class="layui-input-block">
+            <select id="wa_quickDockPosition" lay-filter="waSelect">
+              <option value="hero-bottom">Hero 下方</option>
+              <option value="floating-bottom">底部悬浮</option>
+              <option value="hidden">隐藏</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="webapp-grid-2">
+        <div>
+          <div style="font-weight: 600; margin-bottom: 8px; color: #333;">1. 导航栏按钮（开关 / 文案 / 排序）</div>
+          <div id="wa_navItems_list"></div>
+        </div>
+        <div>
+          <div style="font-weight: 600; margin-bottom: 8px; color: #333;">2. Hero 主展台按钮（开关 / 文案 / 排序）</div>
+          <div id="wa_heroButtons_list"></div>
+        </div>
+        <div>
+          <div style="font-weight: 600; margin-bottom: 8px; color: #333;">3. 快捷入口按钮（开关 / 文案 / 排序）</div>
+          <div id="wa_quickActions_list"></div>
+        </div>
+        <div>
+          <div style="font-weight: 600; margin-bottom: 8px; color: #333;">4. 首页模块编排顺序</div>
+          <div id="wa_homeSections_list"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="layui-form-item center">
+      <div class="layui-input-block">
+        <button type="submit" class="layui-btn" lay-submit="" lay-filter="formSubmit">{:lang('btn_save')}</button>
+        <button type="button" id="wa_reset_btn" class="layui-btn layui-btn-warm">恢复默认编排</button>
+      </div>
+    </div>
+  </form>
+</div>
+
+{include file="../../../application/admin/view_new/public/foot" /}
+
+<script>
+(function () {
+  var INITIAL_DATA = {$webapp_config_json|raw};
+  var PRESETS = {
+    editorial: {
+      preset: 'editorial',
+      navPosition: 'top',
+      heroAlign: 'center',
+      buttonShape: 'pill',
+      quickDockPosition: 'hero-bottom',
+      navItems: [
+        { id: 'home', label: '首页', to: '/', visible: true },
+        { id: 'feed', label: '剧场', to: '/feed', visible: true },
+        { id: 'browse', label: '片库', to: '/browse', visible: true },
+        { id: 'search', label: '搜索', to: '/search', visible: true },
+        { id: 'profile', label: '我的', to: '/profile', visible: true }
+      ],
+      heroButtons: [
+        { id: 'play', label: '立即播放', variant: 'primary', visible: true },
+        { id: 'detail', label: '进一步了解', variant: 'secondary', visible: true },
+        { id: 'theater', label: '红果剧场', variant: 'ghost', visible: true },
+        { id: 'favorite', label: '加入收藏', variant: 'ghost', visible: false }
+      ],
+      quickActions: [
+        { id: 'feed', label: '红果剧场 · 上下滑刷短剧', to: '/feed', visible: true },
+        { id: 'square', label: '短剧广场', to: '/feed?tab=square', visible: true },
+        { id: 'browse', label: '探索全部片库', to: '/browse', visible: true },
+        { id: 'short-cat', label: '短剧频道', to: '/browse', visible: true }
+      ],
+      homeSections: ['hero', 'bento', 'continue', 'recommend', 'hot', 'categories']
+    },
+    'tv-plus': {
+      preset: 'tv-plus',
+      navPosition: 'top-left',
+      heroAlign: 'left',
+      buttonShape: 'pill',
+      quickDockPosition: 'hero-bottom',
+      navItems: [
+        { id: 'home', label: '首页', to: '/', visible: true },
+        { id: 'feed', label: '剧场', to: '/feed', visible: true },
+        { id: 'browse', label: '片库', to: '/browse', visible: true },
+        { id: 'search', label: '搜索', to: '/search', visible: true },
+        { id: 'profile', label: '我的', to: '/profile', visible: true }
+      ],
+      heroButtons: [
+        { id: 'play', label: '立即播放', variant: 'primary', visible: true },
+        { id: 'favorite', label: '加入收藏', variant: 'secondary', visible: true },
+        { id: 'detail', label: '影片详情', variant: 'ghost', visible: true },
+        { id: 'theater', label: '红果剧场', variant: 'ghost', visible: true }
+      ],
+      quickActions: [
+        { id: 'feed', label: '红果剧场 · 上下滑刷短剧', to: '/feed', visible: true },
+        { id: 'square', label: '短剧广场', to: '/feed?tab=square', visible: true },
+        { id: 'browse', label: '探索全部片库', to: '/browse', visible: true },
+        { id: 'short-cat', label: '短剧频道', to: '/browse', visible: true }
+      ],
+      homeSections: ['hero', 'continue', 'bento', 'recommend', 'hot', 'categories']
+    },
+    compact: {
+      preset: 'compact',
+      navPosition: 'dock',
+      heroAlign: 'center',
+      buttonShape: 'rounded',
+      quickDockPosition: 'floating-bottom',
+      navItems: [
+        { id: 'home', label: '首页', to: '/', visible: true },
+        { id: 'feed', label: '剧场', to: '/feed', visible: true },
+        { id: 'browse', label: '片库', to: '/browse', visible: true },
+        { id: 'search', label: '搜索', to: '/search', visible: true },
+        { id: 'profile', label: '我的', to: '/profile', visible: true }
+      ],
+      heroButtons: [
+        { id: 'play', label: '立即播放', variant: 'primary', visible: true },
+        { id: 'detail', label: '了解更多', variant: 'secondary', visible: true },
+        { id: 'theater', label: '红果剧场', variant: 'ghost', visible: false },
+        { id: 'favorite', label: '收藏', variant: 'ghost', visible: false }
+      ],
+      quickActions: [
+        { id: 'feed', label: '红果剧场 · 上下滑刷短剧', to: '/feed', visible: true },
+        { id: 'square', label: '短剧广场', to: '/feed?tab=square', visible: false },
+        { id: 'browse', label: '探索全部片库', to: '/browse', visible: true },
+        { id: 'short-cat', label: '短剧频道', to: '/browse', visible: false }
+      ],
+      homeSections: ['hero', 'bento', 'continue', 'recommend', 'hot', 'categories']
+    }
+  };
+  var SECTION_LABELS = {
+    hero: 'Hero 主展台',
+    bento: '明暗交替 Bento 展台',
+    continue: '继续观看 (16:9 宽卡)',
+    recommend: '精选推荐轨道',
+    hot: '全站热播轨道',
+    categories: '各频道分类轨道'
+  };
+
+  var state = JSON.parse(JSON.stringify((INITIAL_DATA && INITIAL_DATA.apple_layout) || PRESETS.editorial));
+
+  function syncHiddenInput() {
+    document.getElementById('apple_layout_json').value = JSON.stringify(state);
+  }
+
+  function moveItem(arr, index, dir) {
+    var target = index + dir;
+    if (target < 0 || target >= arr.length) return;
+    var tmp = arr.splice(index, 1)[0];
+    arr.splice(target, 0, tmp);
+  }
+
+  function renderEditableList(containerId, key) {
+    var box = document.getElementById(containerId);
+    box.innerHTML = '';
+    var list = state[key] || [];
+    list.forEach(function (item, idx) {
+      var row = document.createElement('div');
+      row.className = 'webapp-list-row';
+
+      var chk = document.createElement('input');
+      chk.type = 'checkbox';
+      chk.checked = !!item.visible;
+      chk.setAttribute('lay-ignore', '');
+      chk.onchange = function () {
+        item.visible = chk.checked;
+        syncHiddenInput();
+      };
+
+      var input = document.createElement('input');
+      input.type = 'text';
+      input.value = item.label || '';
+      input.maxLength = 24;
+      input.oninput = function () {
+        item.label = input.value;
+        syncHiddenInput();
+      };
+
+      var upBtn = document.createElement('button');
+      upBtn.type = 'button';
+      upBtn.className = 'layui-btn layui-btn-xs layui-btn-primary';
+      upBtn.textContent = '↑';
+      upBtn.disabled = idx === 0;
+      upBtn.onclick = function () {
+        moveItem(list, idx, -1);
+        renderAll();
+      };
+
+      var downBtn = document.createElement('button');
+      downBtn.type = 'button';
+      downBtn.className = 'layui-btn layui-btn-xs layui-btn-primary';
+      downBtn.textContent = '↓';
+      downBtn.disabled = idx === list.length - 1;
+      downBtn.onclick = function () {
+        moveItem(list, idx, 1);
+        renderAll();
+      };
+
+      row.appendChild(chk);
+      row.appendChild(input);
+      row.appendChild(upBtn);
+      row.appendChild(downBtn);
+      box.appendChild(row);
+    });
+  }
+
+  function renderSectionsList() {
+    var box = document.getElementById('wa_homeSections_list');
+    box.innerHTML = '';
+    var list = state.homeSections || [];
+    list.forEach(function (secId, idx) {
+      var row = document.createElement('div');
+      row.className = 'webapp-list-row';
+
+      var label = document.createElement('span');
+      label.style.flex = '1';
+      label.style.fontSize = '13px';
+      label.textContent = (idx + 1) + '. ' + (SECTION_LABELS[secId] || secId);
+
+      var upBtn = document.createElement('button');
+      upBtn.type = 'button';
+      upBtn.className = 'layui-btn layui-btn-xs layui-btn-primary';
+      upBtn.textContent = '↑';
+      upBtn.disabled = idx === 0;
+      upBtn.onclick = function () {
+        moveItem(list, idx, -1);
+        renderAll();
+      };
+
+      var downBtn = document.createElement('button');
+      downBtn.type = 'button';
+      downBtn.className = 'layui-btn layui-btn-xs layui-btn-primary';
+      downBtn.textContent = '↓';
+      downBtn.disabled = idx === list.length - 1;
+      downBtn.onclick = function () {
+        moveItem(list, idx, 1);
+        renderAll();
+      };
+
+      row.appendChild(label);
+      row.appendChild(upBtn);
+      row.appendChild(downBtn);
+      box.appendChild(row);
+    });
+  }
+
+  function renderSelects() {
+    document.getElementById('wa_navPosition').value = state.navPosition || 'top';
+    document.getElementById('wa_heroAlign').value = state.heroAlign || 'center';
+    document.getElementById('wa_buttonShape').value = state.buttonShape || 'pill';
+    document.getElementById('wa_quickDockPosition').value = state.quickDockPosition || 'hero-bottom';
+    if (window.layui && window.layui.form) {
+      window.layui.form.render('select');
+    }
+  }
+
+  function renderAll() {
+    renderSelects();
+    renderEditableList('wa_navItems_list', 'navItems');
+    renderEditableList('wa_heroButtons_list', 'heroButtons');
+    renderEditableList('wa_quickActions_list', 'quickActions');
+    renderSectionsList();
+    syncHiddenInput();
+  }
+
+  document.querySelectorAll('[data-preset]').forEach(function (btn) {
+    btn.onclick = function () {
+      var key = btn.getAttribute('data-preset');
+      if (PRESETS[key]) {
+        state = JSON.parse(JSON.stringify(PRESETS[key]));
+        renderAll();
+      }
+    };
+  });
+
+  document.getElementById('wa_reset_btn').onclick = function () {
+    state = JSON.parse(JSON.stringify(PRESETS.editorial));
+    renderAll();
+  };
+
+  if (window.layui) {
+    window.layui.use(['form'], function () {
+      var form = window.layui.form;
+      form.on('select(waSelect)', function () {
+        state.navPosition = document.getElementById('wa_navPosition').value;
+        state.heroAlign = document.getElementById('wa_heroAlign').value;
+        state.buttonShape = document.getElementById('wa_buttonShape').value;
+        state.quickDockPosition = document.getElementById('wa_quickDockPosition').value;
+        syncHiddenInput();
+      });
+      renderAll();
+    });
+  } else {
+    renderAll();
+  }
+})();
+</script>

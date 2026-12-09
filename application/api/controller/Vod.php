@@ -7,6 +7,7 @@ use think\Cache;
 use think\Db;
 use think\Request;
 use think\Validate;
+use app\common\util\SlidingWindowIpLimiter;
 class Vod extends Base
 {
     use PublicApi;
@@ -173,7 +174,7 @@ class Vod extends Base
         // 解析播放源列表 vod_play_list
         $playList = [];
         if (!empty($res['vod_play_from']) && !empty($res['vod_play_url'])) {
-            $playerConfig = config('maccms.player') ?: [];
+            $playerConfig = config('vodplayer') ?: (config('maccms.player') ?: []);
             $froms = explode('$$$', $res['vod_play_from']);
             $urls = explode('$$$', $res['vod_play_url']);
             foreach ($froms as $k => $from) {
@@ -280,7 +281,7 @@ class Vod extends Base
             ]);
         }
 
-        $result = Db::table('mac_vod')->distinct(true)->field('vod_year')->where(['type_id_1' => $param['type_id_1']])->select();
+        $result = Db::table('mac_vod')->distinct(true)->field('vod_year')->where(['type_id|type_id_1' => (int)$param['type_id_1'], 'vod_status' => 1])->select();
         $return = [];
         foreach ($result as $index => $item) {
             if (!empty($item['vod_year'])){
@@ -317,7 +318,7 @@ class Vod extends Base
             ]);
         }
 
-        $result = Db::table('mac_vod')->distinct(true)->field('vod_class')->where(['type_id_1' => $param['type_id_1']])->select();
+        $result = Db::table('mac_vod')->distinct(true)->field('vod_class')->where(['type_id|type_id_1' => (int)$param['type_id_1'], 'vod_status' => 1])->select();
         $return = [];
         foreach ($result as $index => $item) {
             if (!empty($item['vod_class'])){
@@ -354,7 +355,7 @@ class Vod extends Base
             ]);
         }
 
-        $result = Db::table('mac_vod')->distinct(true)->field('vod_area')->where(['type_id_1' => $param['type_id_1']])->select();
+        $result = Db::table('mac_vod')->distinct(true)->field('vod_area')->where(['type_id|type_id_1' => (int)$param['type_id_1'], 'vod_status' => 1])->select();
         $return = [];
         foreach ($result as $index => $item) {
             if (!empty($item['vod_area'])){
@@ -725,6 +726,12 @@ class Vod extends Base
      */
     public function digg(Request $request)
     {
+        $ip = mac_get_client_ip();
+        $rl = SlidingWindowIpLimiter::checkHit($ip, 'vod_digg', 60, 30, 'vod_digg_rl');
+        if (empty($rl['allowed'])) {
+            return json(['code' => 1429, 'msg' => sprintf(lang('anti_scrape/rate_limited'), intval($rl['retry_after']))]);
+        }
+
         $param = $request->param();
         $id = intval($param['id'] ?? 0);
         if ($id < 1) return json(['code' => 1001, 'msg' => '参数错误']);
@@ -874,5 +881,524 @@ class Vod extends Base
             'sid'       => $sid,
             'nid'       => $nid,
         ]]);
+    }
+
+    /**
+     * 短剧/竖屏沉浸流列表（仅返回直链可播源；积分/密码/VIP 内容不下发直链）
+     * api.php/vod/get_short_feed?type_ids=1,2&offset=0&limit=10&orderby=time&seed=abc
+     */
+    public function get_short_feed(Request $request)
+    {
+        $param = $request->param();
+        $offset = max(0, intval($param['offset'] ?? 0));
+        $rawLimit = isset($param['limit']) ? intval($param['limit']) : 10;
+        $limit = $rawLimit < 1 ? 10 : min(30, $rawLimit);
+
+        $where = ['vod_status' => ['eq', 1]];
+        if (!empty($param['type_ids'])) {
+            $typeIds = array_values(array_unique(array_filter(array_map('intval', explode(',', (string)$param['type_ids'])), function ($id) {
+                return $id > 0;
+            })));
+            if (!empty($typeIds)) {
+                $where['type_id|type_id_1'] = ['in', $typeIds];
+            }
+        }
+
+        $orderby = strtolower(trim((string)($param['orderby'] ?? 'time')));
+        switch ($orderby) {
+            case 'hits':
+                $order = 'vod_hits DESC, vod_id DESC';
+                break;
+            case 'score':
+                $order = 'vod_score DESC, vod_id DESC';
+                break;
+            case 'rand':
+                $seed = preg_replace('/[^a-zA-Z0-9_-]/', '', (string)($param['seed'] ?? ''));
+                if ($seed === '') {
+                    $seed = date('YmdH');
+                }
+                $order = "CRC32(CONCAT(vod_id, '-', '{$seed}')) DESC, vod_id DESC";
+                break;
+            case 'time':
+            default:
+                $order = 'vod_time DESC, vod_id DESC';
+                break;
+        }
+
+        $total = model('Vod')->getCountByCond($where);
+        $rows = [];
+        if ($total > 0) {
+            $field = 'vod_id,vod_name,vod_sub,vod_pic,vod_pic_slide,vod_blurb,vod_remarks,vod_score,vod_year,vod_area,vod_class,vod_up,type_id,type_id_1,vod_points_play,vod_pwd_play,vod_play_from,vod_play_url,vod_play_server,vod_play_note';
+            $list = model('Vod')->getListByCond($offset, $limit, $where, $order, $field);
+            $vipTypeIds = mac_get_vip_exclusive_type_ids();
+
+            foreach ($list as $v) {
+                $playList = mac_play_list(
+                    $v['vod_play_from'] ?? '',
+                    $v['vod_play_url'] ?? '',
+                    $v['vod_play_server'] ?? '',
+                    $v['vod_play_note'] ?? '',
+                    'play'
+                );
+
+                $locked = $this->isVodPlayLocked($v, $vipTypeIds);
+                $totalEpisodes = 0;
+                foreach ($playList as $group) {
+                    $cnt = is_array($group['urls'] ?? null) ? count($group['urls']) : 0;
+                    if ($cnt > $totalEpisodes) {
+                        $totalEpisodes = $cnt;
+                    }
+                }
+
+                $firstEpisode = null;
+                if (!$locked) {
+                    foreach ($playList as $group) {
+                        if (!$this->isDirectPlayableGroup($group)) {
+                            continue;
+                        }
+                        foreach (($group['urls'] ?? []) as $nid => $ep) {
+                            $epUrl = trim((string)($ep['url'] ?? ''));
+                            if ($this->isDirectPlayableUrl($epUrl)) {
+                                $firstEpisode = [
+                                    'sid'  => intval($group['sid'] ?? 0),
+                                    'nid'  => intval($nid),
+                                    'name' => (string)($ep['name'] ?? ''),
+                                    'from' => (string)($group['from'] ?? ''),
+                                    'url'  => $epUrl,
+                                ];
+                                break 2;
+                            }
+                        }
+                    }
+                }
+
+                $rows[] = [
+                    'vod_id'         => intval($v['vod_id']),
+                    'vod_name'       => (string)($v['vod_name'] ?? ''),
+                    'vod_sub'        => (string)($v['vod_sub'] ?? ''),
+                    'vod_pic'        => mac_url_img($v['vod_pic'] ?? ''),
+                    'vod_pic_slide'  => mac_url_img($v['vod_pic_slide'] ?? ''),
+                    'vod_blurb'      => (string)($v['vod_blurb'] ?? ''),
+                    'vod_remarks'    => (string)($v['vod_remarks'] ?? ''),
+                    'vod_score'      => (string)($v['vod_score'] ?? ''),
+                    'vod_year'       => (string)($v['vod_year'] ?? ''),
+                    'vod_area'       => (string)($v['vod_area'] ?? ''),
+                    'vod_class'      => (string)($v['vod_class'] ?? ''),
+                    'vod_up'         => intval($v['vod_up'] ?? 0),
+                    'type_id'        => intval($v['type_id'] ?? 0),
+                    'total_episodes' => $totalEpisodes,
+                    'locked'         => $locked ? 1 : 0,
+                    'first_episode'  => $firstEpisode,
+                ];
+            }
+        }
+
+        return json([
+            'code' => 1,
+            'msg'  => '获取成功',
+            'info' => [
+                'offset' => $offset,
+                'limit'  => $limit,
+                'total'  => $total,
+                'rows'   => $rows,
+            ],
+        ]);
+    }
+
+    /**
+     * m3u8 清单代理兜底（仅接受 vod_id, sid, nid，从数据库解析源地址，严禁任意 URL 以防 SSRF）
+     * api.php/vod/proxy_m3u8?vod_id=1&sid=1&nid=1
+     */
+    public function proxy_m3u8(Request $request)
+    {
+        $param = $request->param();
+        $vodId = intval($param['vod_id'] ?? 0);
+        $sid   = intval($param['sid'] ?? 0);
+        $nid   = intval($param['nid'] ?? 0);
+        if ($vodId < 1 || $sid < 1 || $nid < 1) {
+            return json(['code' => 1001, 'msg' => '参数错误: vod_id/sid/nid 必须为正整数'], 400);
+        }
+
+        $where = ['vod_id' => $vodId, 'vod_status' => ['eq', 1]];
+        $res = model('Vod')->infoData($where);
+        if ($res['code'] > 1) {
+            return json(['code' => $res['code'], 'msg' => $res['msg'] ?? '影片不存在'], 404);
+        }
+        $info = $res['info'];
+
+        if ($this->isVodPlayLocked($info, mac_get_vip_exclusive_type_ids())) {
+            return json(['code' => 1003, 'msg' => '无权访问该资源'], 403);
+        }
+
+        $playList = mac_play_list(
+            $info['vod_play_from'] ?? '',
+            $info['vod_play_url'] ?? '',
+            $info['vod_play_server'] ?? '',
+            $info['vod_play_note'] ?? '',
+            'play'
+        );
+
+        $group = $playList[$sid] ?? null;
+        if (!is_array($group) || !$this->isDirectPlayableGroup($group)) {
+            return json(['code' => 1004, 'msg' => '播放源不支持直链代理'], 400);
+        }
+
+        $ep = $group['urls'][$nid] ?? null;
+        $targetUrl = trim((string)($ep['url'] ?? ''));
+        if ($targetUrl === '' || !$this->isM3u8HttpUrl($targetUrl)) {
+            return json(['code' => 1004, 'msg' => '无效的 m3u8 播放地址'], 400);
+        }
+
+        $fetched = $this->fetchPublicM3u8($targetUrl, 3);
+        if (!$fetched['ok']) {
+            return json(['code' => 1005, 'msg' => $fetched['msg']], $fetched['status']);
+        }
+
+        $rewritten = $this->rewriteM3u8Playlist($fetched['body'], $fetched['final_url']);
+        return response($rewritten, 200, [
+            'Content-Type'  => 'application/vnd.apple.mpegurl; charset=utf-8',
+            'Cache-Control' => 'no-store',
+        ]);
+    }
+
+    /**
+     * 判断影片播放是否受限（积分、播放密码、VIP 独占分类）
+     */
+    protected function isVodPlayLocked(array $row, array $vipExclusiveTypeIds)
+    {
+        if (intval($row['vod_points_play'] ?? 0) > 0) {
+            return true;
+        }
+        if (trim((string)($row['vod_pwd_play'] ?? '')) !== '') {
+            return true;
+        }
+        $vipIds = array_map('intval', $vipExclusiveTypeIds);
+        $tid = intval($row['type_id'] ?? 0);
+        $tid1 = intval($row['type_id_1'] ?? 0);
+        if (($tid > 0 && in_array($tid, $vipIds, true)) || ($tid1 > 0 && in_array($tid1, $vipIds, true))) {
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * 判断播放组是否为直链播放器（排除 iframe/link/swf 及需要解析 ps=1 或 parse 非空的播放器）
+     */
+    protected function isDirectPlayableGroup(array $group)
+    {
+        $from = strtolower(trim((string)($group['from'] ?? '')));
+        if ($from === '' || in_array($from, ['iframe', 'link', 'swf'], true)) {
+            return false;
+        }
+        $playerInfo = is_array($group['player_info'] ?? null) ? $group['player_info'] : [];
+        if (isset($playerInfo['ps']) && (string)$playerInfo['ps'] === '1') {
+            return false;
+        }
+        if (isset($playerInfo['parse']) && trim((string)$playerInfo['parse']) !== '') {
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * 判断 URL 是否为 http(s) 直链 m3u8/mp4 或合规 YouTube 视频地址
+     */
+    protected function isDirectPlayableUrl($url)
+    {
+        if ($this->isYouTubeHttpUrl($url)) {
+            return true;
+        }
+        $parts = parse_url((string)$url);
+        if (!is_array($parts)) {
+            return false;
+        }
+        $scheme = strtolower((string)($parts['scheme'] ?? ''));
+        if (!in_array($scheme, ['http', 'https'], true) || empty($parts['host'])) {
+            return false;
+        }
+        $path = (string)($parts['path'] ?? '');
+        return (bool)preg_match('/\.(m3u8|mp4)$/i', $path);
+    }
+
+    /**
+     * 校验是否为官方白名单域名下的有效 YouTube 视频链接
+     */
+    protected function isYouTubeHttpUrl($url)
+    {
+        $parts = parse_url(trim((string)$url));
+        if (!is_array($parts)) {
+            return false;
+        }
+        $scheme = strtolower((string)($parts['scheme'] ?? ''));
+        if (!in_array($scheme, ['http', 'https'], true)) {
+            return false;
+        }
+        $host = strtolower((string)($parts['host'] ?? ''));
+        $allowedHosts = [
+            'youtube.com',
+            'www.youtube.com',
+            'm.youtube.com',
+            'music.youtube.com',
+            'youtu.be',
+            'www.youtu.be',
+            'youtube-nocookie.com',
+            'www.youtube-nocookie.com',
+        ];
+        if (!in_array($host, $allowedHosts, true)) {
+            return false;
+        }
+
+        $path = trim((string)($parts['path'] ?? ''), '/');
+        $segments = $path === '' ? [] : explode('/', $path);
+        $vid = '';
+
+        if ($host === 'youtu.be' || $host === 'www.youtu.be') {
+            $vid = $segments[0] ?? '';
+        } elseif ($path === 'watch') {
+            $query = [];
+            parse_str((string)($parts['query'] ?? ''), $query);
+            $vid = (string)($query['v'] ?? '');
+        } elseif (count($segments) >= 2 && in_array($segments[0], ['shorts', 'embed', 'live'], true)) {
+            $vid = $segments[1] ?? '';
+        }
+
+        return (bool)preg_match('/^[a-zA-Z0-9_-]{11}$/', $vid);
+    }
+
+    /**
+     * 判断 URL 是否为 http(s) 的 .m3u8 地址
+     */
+    protected function isM3u8HttpUrl($url)
+    {
+        $parts = parse_url((string)$url);
+        if (!is_array($parts)) {
+            return false;
+        }
+        $scheme = strtolower((string)($parts['scheme'] ?? ''));
+        if (!in_array($scheme, ['http', 'https'], true) || empty($parts['host'])) {
+            return false;
+        }
+        $path = (string)($parts['path'] ?? '');
+        return (bool)preg_match('/\.m3u8$/i', $path);
+    }
+
+    /**
+     * 校验 URL 目标是否为公网 IP（防 SSRF：拦截内网/回环/链路本地/保留网段）
+     */
+    protected function validatePublicHttpUrl($url)
+    {
+        $parts = parse_url((string)$url);
+        if (!is_array($parts)) {
+            return false;
+        }
+        $scheme = strtolower((string)($parts['scheme'] ?? ''));
+        if (!in_array($scheme, ['http', 'https'], true)) {
+            return false;
+        }
+        $host = trim((string)($parts['host'] ?? ''), '[]');
+        if ($host === '') {
+            return false;
+        }
+
+        if (filter_var($host, FILTER_VALIDATE_IP)) {
+            return filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) !== false;
+        }
+
+        $ips = [];
+        $v4 = @gethostbynamel($host);
+        if (is_array($v4)) {
+            $ips = array_merge($ips, $v4);
+        }
+        if (function_exists('dns_get_record')) {
+            $aaaa = @dns_get_record($host, DNS_AAAA);
+            if (is_array($aaaa)) {
+                foreach ($aaaa as $rec) {
+                    if (!empty($rec['ipv6'])) {
+                        $ips[] = $rec['ipv6'];
+                    }
+                }
+            }
+        }
+        if (empty($ips)) {
+            return false;
+        }
+        foreach ($ips as $ip) {
+            if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * 安全拉取公网 m3u8（8s 超时、2MB 上限、逐跳校验重定向防 SSRF）
+     */
+    protected function fetchPublicM3u8($url, $maxRedirects = 3)
+    {
+        $currentUrl = $url;
+        $maxBytes = 2 * 1024 * 1024;
+
+        for ($hop = 0; $hop <= $maxRedirects; $hop++) {
+            if (!$this->validatePublicHttpUrl($currentUrl)) {
+                return ['ok' => false, 'status' => 403, 'msg' => '目标地址不允许访问'];
+            }
+
+            if (function_exists('curl_init')) {
+                $ch = curl_init($currentUrl);
+                $body = '';
+                $tooLarge = false;
+                $redirectLocation = '';
+
+                curl_setopt($ch, CURLOPT_TIMEOUT, 8);
+                curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 5);
+                curl_setopt($ch, CURLOPT_FOLLOWLOCATION, false);
+                curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
+                curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
+                curl_setopt($ch, CURLOPT_USERAGENT, 'MacCMS-M3U8-Proxy/1.0');
+                if (defined('CURLPROTO_HTTP') && defined('CURLPROTO_HTTPS')) {
+                    curl_setopt($ch, CURLOPT_PROTOCOLS, CURLPROTO_HTTP | CURLPROTO_HTTPS);
+                }
+                curl_setopt($ch, CURLOPT_HEADERFUNCTION, function ($ch, $headerLine) use (&$redirectLocation) {
+                    if (stripos($headerLine, 'Location:') === 0) {
+                        $redirectLocation = trim(substr($headerLine, 9));
+                    }
+                    return strlen($headerLine);
+                });
+                curl_setopt($ch, CURLOPT_WRITEFUNCTION, function ($ch, $chunk) use (&$body, &$tooLarge, $maxBytes) {
+                    if (strlen($body) + strlen($chunk) > $maxBytes) {
+                        $tooLarge = true;
+                        return 0;
+                    }
+                    $body .= $chunk;
+                    return strlen($chunk);
+                });
+
+                $ok = curl_exec($ch);
+                $httpCode = intval(curl_getinfo($ch, CURLINFO_HTTP_CODE));
+                curl_close($ch);
+
+                if ($tooLarge) {
+                    return ['ok' => false, 'status' => 502, 'msg' => '清单体积超过 2MB 上限'];
+                }
+                if ($httpCode >= 300 && $httpCode < 400 && $redirectLocation !== '') {
+                    $currentUrl = $this->resolveAbsoluteUrl($currentUrl, $redirectLocation);
+                    continue;
+                }
+                if (!$ok || $httpCode < 200 || $httpCode >= 300 || $body === '') {
+                    return ['ok' => false, 'status' => 502, 'msg' => '拉取上游 m3u8 失败'];
+                }
+                return ['ok' => true, 'body' => $body, 'final_url' => $currentUrl];
+            }
+
+            $ctx = stream_context_create([
+                'http' => [
+                    'method'          => 'GET',
+                    'timeout'         => 8,
+                    'follow_location' => 0,
+                    'max_redirects'   => 0,
+                    'ignore_errors'   => true,
+                    'header'          => "User-Agent: MacCMS-M3U8-Proxy/1.0\r\n",
+                ],
+            ]);
+            $fp = @fopen($currentUrl, 'rb', false, $ctx);
+            if (!$fp) {
+                return ['ok' => false, 'status' => 502, 'msg' => '拉取上游 m3u8 失败'];
+            }
+            $meta = stream_get_meta_data($fp);
+            $headers = is_array($meta['wrapper_data'] ?? null) ? $meta['wrapper_data'] : [];
+            $httpCode = 0;
+            $redirectLocation = '';
+            foreach ($headers as $h) {
+                if (preg_match('#^HTTP/\S+\s+(\d{3})#i', $h, $m)) {
+                    $httpCode = intval($m[1]);
+                } elseif (stripos($h, 'Location:') === 0) {
+                    $redirectLocation = trim(substr($h, 9));
+                }
+            }
+            if ($httpCode >= 300 && $httpCode < 400 && $redirectLocation !== '') {
+                fclose($fp);
+                $currentUrl = $this->resolveAbsoluteUrl($currentUrl, $redirectLocation);
+                continue;
+            }
+            $body = stream_get_contents($fp, $maxBytes + 1);
+            fclose($fp);
+            if ($body === false || strlen($body) > $maxBytes) {
+                return ['ok' => false, 'status' => 502, 'msg' => '清单体积超过 2MB 上限'];
+            }
+            if ($httpCode < 200 || $httpCode >= 300 || $body === '') {
+                return ['ok' => false, 'status' => 502, 'msg' => '拉取上游 m3u8 失败'];
+            }
+            return ['ok' => true, 'body' => $body, 'final_url' => $currentUrl];
+        }
+
+        return ['ok' => false, 'status' => 502, 'msg' => '重定向次数过多'];
+    }
+
+    /**
+     * 将 m3u8 中的相对分片/子清单/密钥 URI 重写为绝对地址（分片保持直连）
+     */
+    protected function rewriteM3u8Playlist($content, $baseUrl)
+    {
+        $lines = preg_split("/\r\n|\n|\r/", (string)$content);
+        $out = [];
+        foreach ($lines as $line) {
+            $trimmed = trim($line);
+            if ($trimmed === '') {
+                $out[] = $line;
+                continue;
+            }
+            if ($trimmed[0] === '#') {
+                $out[] = preg_replace_callback('/URI="([^"]+)"/i', function ($m) use ($baseUrl) {
+                    return 'URI="' . $this->resolveAbsoluteUrl($baseUrl, $m[1]) . '"';
+                }, $line);
+                continue;
+            }
+            $out[] = $this->resolveAbsoluteUrl($baseUrl, $trimmed);
+        }
+        return implode("\n", $out);
+    }
+
+    /**
+     * 将相对 URI 基于基准 URL 解析为绝对 URL
+     */
+    protected function resolveAbsoluteUrl($baseUrl, $rel)
+    {
+        $rel = trim((string)$rel);
+        if ($rel === '' || preg_match('#^https?://#i', $rel)) {
+            return $rel;
+        }
+        $base = parse_url((string)$baseUrl);
+        if (!is_array($base) || empty($base['scheme']) || empty($base['host'])) {
+            return $rel;
+        }
+        $scheme = $base['scheme'];
+        $hostPort = $base['host'] . (isset($base['port']) ? ':' . $base['port'] : '');
+        if (strpos($rel, '//') === 0) {
+            return $scheme . ':' . $rel;
+        }
+        if ($rel[0] === '/') {
+            return $scheme . '://' . $hostPort . $rel;
+        }
+        $basePath = (string)($base['path'] ?? '/');
+        if ($rel[0] === '?') {
+            return $scheme . '://' . $hostPort . $basePath . $rel;
+        }
+        $dir = substr($basePath, -1) === '/' ? $basePath : rtrim(str_replace('\\', '/', dirname($basePath)), '/') . '/';
+        $combined = $dir . $rel;
+        $parts = explode('?', $combined, 2);
+        $segments = explode('/', $parts[0]);
+        $resolved = [];
+        foreach ($segments as $seg) {
+            if ($seg === '' || $seg === '.') {
+                continue;
+            }
+            if ($seg === '..') {
+                array_pop($resolved);
+            } else {
+                $resolved[] = $seg;
+            }
+        }
+        $finalPath = '/' . implode('/', $resolved);
+        return $scheme . '://' . $hostPort . $finalPath . (isset($parts[1]) ? '?' . $parts[1] : '');
     }
 }

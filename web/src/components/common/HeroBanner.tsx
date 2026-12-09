@@ -49,8 +49,8 @@ export function HeroBanner({ items }: HeroBannerProps) {
       )}
 
       {/* Cinema gradient scrims */}
-      <div className="absolute inset-0 bg-gradient-to-t from-[#111827] via-[#111827]/65 to-transparent" />
-      <div className="absolute inset-0 bg-gradient-to-r from-[#111827] via-[#111827]/75 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg-canvas)] via-[var(--bg-canvas)]/65 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-r from-[var(--bg-canvas)] via-[var(--bg-canvas)]/75 to-transparent" />
 
       {/* Content */}
       <div className="relative z-10 w-full max-w-3xl px-4 pb-8 pt-20 md:px-10 md:pb-12 space-y-4">

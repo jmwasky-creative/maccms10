@@ -12,7 +12,8 @@
 2. **关闭 `charge` 白名单模式**：将 `api.publicapi.charge` 设为 **关闭（`0`）**。
    - 原因：`charge = 1` 时会按客户端 `REMOTE_ADDR` 校验授权 IP，浏览器直连 `/api.php` 的所有请求都会被拦截。
 3. **确认短剧分类 ID**：记录后台中短剧（或竖屏剧）分类的 `type_id`，并在前端构建环境变量 `VITE_SHORT_DRAMA_TYPE_IDS` 中配置（逗号分隔）。
-4. **CORS 开关保持默认关闭**：生产环境采用同域部署（前端 `/app/` + 接口 `/api.php`），无需开启 CORS。仅在本地 `vite dev` 联调时，通过环境变量 `MACCMS_API_CORS_ORIGINS` 或 `$GLOBALS['config']['api']['cors_origins']` 配置精确白名单（例如 `http://localhost:5173`）。
+4. **选定配色**：构建前设置 `VITE_SKIN`。`default` 为原靛蓝夜，`gold` 为鎏金暗夜，`aurora` 为极光青。三套只换颜色，布局相同。上线后仍可用 `?theme=gold` 在当前标签页临时预览。
+5. **CORS 开关保持默认关闭**：生产环境采用同域部署（前端 `/app/` + 接口 `/api.php`），无需开启 CORS。仅在本地 `vite dev` 联调时，通过环境变量 `MACCMS_API_CORS_ORIGINS` 或 `$GLOBALS['config']['api']['cors_origins']` 配置精确白名单（例如 `http://localhost:5173`）。
 
 ---
 

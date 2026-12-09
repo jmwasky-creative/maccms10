@@ -1,0 +1,117 @@
+/*
+ * Skin presets. Only palette tokens are remapped, so every existing
+ * bg-indigo-* / text-gray-* / rose-* utility follows the active skin.
+ * Default (no data-theme) keeps the original indigo/slate look.
+ */
+
+:root[data-theme='gold'] {
+  --bg-canvas: #0e0b09;
+  --bg-surface: #1c1714;
+  --bg-elevated: #2a221d;
+  --bg-feed: #0b0907;
+  --bg-glass: rgba(14, 11, 9, 0.8);
+  --accent-primary: #d9952b;
+  --accent-primary-hover: #f0b44e;
+  --accent-glow: rgba(217, 149, 43, 0.45);
+  --hot-glow: rgba(229, 72, 77, 0.8);
+
+  --color-gray-50: #fafaf9;
+  --color-gray-100: #f5f1ec;
+  --color-gray-200: #e8e1d8;
+  --color-gray-300: #d4cabd;
+  --color-gray-400: #a69a8b;
+  --color-gray-500: #7a6f63;
+  --color-gray-600: #574e45;
+  --color-gray-700: #3b332c;
+  --color-gray-800: #261f1a;
+  --color-gray-900: #171210;
+  --color-gray-950: #0c0a08;
+
+  --color-indigo-50: #fff9eb;
+  --color-indigo-100: #fdefc8;
+  --color-indigo-200: #f8dc96;
+  --color-indigo-300: #f0c46a;
+  --color-indigo-400: #e3a843;
+  --color-indigo-500: #c98a24;
+  --color-indigo-600: #a86f17;
+  --color-indigo-700: #855413;
+  --color-indigo-800: #643f12;
+  --color-indigo-900: #4a2f0f;
+  --color-indigo-950: #2a1906;
+
+  --color-rose-200: #fecdc9;
+  --color-rose-300: #fca29b;
+  --color-rose-400: #f7766e;
+  --color-rose-500: #e5484d;
+  --color-orange-500: #f59e0b;
+}
+
+:root[data-theme='aurora'] {
+  --bg-canvas: #07151a;
+  --bg-surface: #0f242b;
+  --bg-elevated: #173139;
+  --bg-feed: #051014;
+  --bg-glass: rgba(7, 21, 26, 0.8);
+  --accent-primary: #14b8a6;
+  --accent-primary-hover: #2dd4bf;
+  --accent-glow: rgba(45, 212, 191, 0.45);
+  --hot-glow: rgba(236, 72, 153, 0.8);
+
+  --color-gray-50: #f2fbfb;
+  --color-gray-100: #e6f4f3;
+  --color-gray-200: #cfe5e4;
+  --color-gray-300: #a9c9c8;
+  --color-gray-400: #7ea3a3;
+  --color-gray-500: #5a7c7d;
+  --color-gray-600: #405e60;
+  --color-gray-700: #294347;
+  --color-gray-800: #182e33;
+  --color-gray-900: #0d1e22;
+  --color-gray-950: #061215;
+
+  --color-indigo-50: #effefb;
+  --color-indigo-100: #c8fff4;
+  --color-indigo-200: #99f6e4;
+  --color-indigo-300: #5eead4;
+  --color-indigo-400: #2dd4bf;
+  --color-indigo-500: #0fa596;
+  --color-indigo-600: #0d857a;
+  --color-indigo-700: #0f6a63;
+  --color-indigo-800: #115550;
+  --color-indigo-900: #134642;
+  --color-indigo-950: #032a28;
+
+  --color-rose-200: #fbcfe8;
+  --color-rose-300: #f9a8d4;
+  --color-rose-400: #f472b6;
+  --color-rose-500: #ec4899;
+  --color-orange-500: #a855f7;
+}
+
+:root[data-theme='gold'] .bg-indigo-500 {
+  background-image: linear-gradient(135deg, #f3c76b 0%, #d39a33 45%, #a86f17 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 240, 200, 0.45);
+  text-shadow: 0 1px 1px rgba(60, 35, 5, 0.35);
+}
+
+:root[data-theme='aurora'] .bg-indigo-500 {
+  background-image: linear-gradient(135deg, #2dd4bf 0%, #0fa596 55%, #0e7490 100%);
+  box-shadow: 0 0 18px rgba(45, 212, 191, 0.35);
+}
+
+:root[data-theme='aurora'] .from-rose-500 {
+  box-shadow: 0 0 16px rgba(236, 72, 153, 0.45);
+}
+
+:root[data-theme='gold'] .glass-nav,
+:root[data-theme='aurora'] .glass-nav {
+  background: var(--bg-glass);
+}
+
+:root[data-theme='gold'] .glass-panel {
+  background: rgba(38, 31, 26, 0.72);
+}
+
+:root[data-theme='aurora'] .glass-panel {
+  background: rgba(24, 46, 51, 0.72);
+}

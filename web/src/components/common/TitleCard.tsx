@@ -26,7 +26,7 @@ export function TitleCard({
     <Link
       to={target}
       data-focusable="true"
-      className={`group tv-hide-hover relative flex flex-col overflow-hidden rounded-xl bg-[#1f2937] border border-white/10 hover:border-indigo-400/50 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-indigo-950/40 ${className}`}
+      className={`group tv-hide-hover relative flex flex-col overflow-hidden rounded-xl bg-[var(--bg-surface)] border border-white/10 hover:border-indigo-400/50 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-indigo-950/40 ${className}`}
     >
       <div className="relative aspect-[2/3] w-full overflow-hidden bg-gray-900">
         <img

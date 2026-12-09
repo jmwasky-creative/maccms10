@@ -458,7 +458,7 @@ export function FeedPage() {
           className={`absolute inset-x-0 top-0 z-40 flex items-center justify-between px-4 pt-[calc(0.75rem+var(--safe-top))] pb-3 transition-colors ${
             isFeedTabActive
               ? 'bg-gradient-to-b from-black/75 via-black/30 to-transparent'
-              : 'border-b border-white/10 bg-[#0d111a]/95 backdrop-blur-md'
+              : 'border-b border-white/10 bg-[var(--bg-feed)]/95 backdrop-blur-md'
           }`}
         >
           <div className="flex items-center gap-1.5 text-rose-400">
@@ -487,7 +487,7 @@ export function FeedPage() {
                 >
                   {tab.label}
                   {active && (
-                    <span className="absolute bottom-0 left-1/2 h-[3px] w-5 -translate-x-1/2 rounded-full bg-rose-500 shadow-[0_0_10px_rgba(244,63,94,0.85)]" />
+                    <span className="absolute bottom-0 left-1/2 h-[3px] w-5 -translate-x-1/2 rounded-full bg-rose-500 shadow-[0_0_10px_var(--hot-glow)]" />
                   )}
                 </button>
               );
@@ -825,7 +825,7 @@ export function FeedPage() {
         </SwiperSlide>
 
         {/* Tab 1: 剧场 (VePlayer-demo Square + Hongguo 3-Column Poster Grid) */}
-        <SwiperSlide className="h-full w-full bg-[#0d111a]">
+        <SwiperSlide className="h-full w-full bg-[var(--bg-feed)]">
           <div className="h-full w-full overflow-y-auto px-3.5 pt-[calc(4.25rem+var(--safe-top))] pb-10 md:px-8">
             <div className="mx-auto max-w-6xl space-y-4">
               {/* Hongguo Square Hero Strip & Sort Pills */}

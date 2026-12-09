@@ -157,8 +157,8 @@ export function VodDetailPage() {
             className="absolute inset-0 h-full w-full scale-110 object-cover blur-2xl opacity-35"
           />
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#111827] via-[#111827]/75 to-[#111827]/40" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#111827] via-[#111827]/80 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg-canvas)] via-[var(--bg-canvas)]/75 to-[var(--bg-canvas)]/40" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[var(--bg-canvas)] via-[var(--bg-canvas)]/80 to-transparent" />
 
         <div className="relative z-10 mx-auto max-w-6xl px-4 py-8 md:px-8 md:py-12">
           <div className="flex flex-col md:flex-row gap-6 md:gap-8 items-start">

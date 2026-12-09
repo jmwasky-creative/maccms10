@@ -21,7 +21,12 @@ class Make extends Base
             $GLOBALS['MAC_PATH_TEMPLATE'] = MAC_PATH.'template/'.$TMP_TEMPLATEDIR.'/';
             $GLOBALS['MAC_PATH_TPL'] = $GLOBALS['MAC_PATH_TEMPLATE']. $TMP_HTMLDIR  .'/';
             $GLOBALS['MAC_PATH_ADS'] = $GLOBALS['MAC_PATH_TEMPLATE']. $TMP_ADSDIR  .'/';
-            config('template.view_path', 'template/' . $TMP_TEMPLATEDIR .'/' . $TMP_HTMLDIR .'/');
+            $GLOBALS['mac_theme_view_path'] = 'template/' . $TMP_TEMPLATEDIR .'/' . $TMP_HTMLDIR .'/';
+        }
+        // Init 在后台入口会清空 template.view_path，避免登录页等后台模板被拼到前台主题下。
+        // 静态生成渲染的是前台主题，构造视图前把主题目录设回来。
+        if (!empty($GLOBALS['mac_theme_view_path'])) {
+            config('template.view_path', $GLOBALS['mac_theme_view_path']);
         }
         parent::__construct();
     }

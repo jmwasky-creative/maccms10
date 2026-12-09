@@ -117,7 +117,10 @@ class Init
             config('dispatch_error_tmpl','public/jump');
         }
 
-        config('template.view_path', 'template/' . $TMP_TEMPLATEDIR .'/' . $TMP_HTMLDIR .'/');
+        $themeViewPath = 'template/' . $TMP_TEMPLATEDIR .'/' . $TMP_HTMLDIR .'/';
+        config('template.view_path', $themeViewPath);
+        // 静态生成要在后台入口渲染前台主题，Make 构造视图前读这个值设回去。
+        $GLOBALS['mac_theme_view_path'] = $themeViewPath;
 
         // 雙引擎並存：主題在自己的 info.ini 宣告 `engine = twig` 才切到 Twig 驅動；
         // 未宣告（存量主題與第三方模板）一律沿用 think\view\driver\Think。
@@ -130,9 +133,10 @@ class Init
         }
 
         if(\ENTRANCE=='admin'){
-            if(!file_exists('./template/' . $TMP_TEMPLATEDIR .'/' . $TMP_HTMLDIR .'/')){
-                config('template.view_path','');
-            }
+            // 前台主题目录存在时也不能把后台 view_path 留在 template/<theme>/。
+            // 后台 include 写成 ../../../application/admin/view_new/...，用来从项目根找文件。
+            // 拼到 shortdrama 下面会找不到 browser_ie_block.html，登录页空白。
+            config('template.view_path','');
         }
         if(intval($config['app']['search_len'])<1){
             $config['app']['search_len'] = 50;

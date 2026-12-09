@@ -1,5 +1,14 @@
 import { create } from 'zustand';
 import { api } from '@/api';
+import {
+  createApplePreset,
+  loadAppleLayoutConfig,
+  sanitizeAppleLayoutConfig,
+  saveAppleLayoutConfig,
+  type AppleLayoutConfig,
+  type ApplePresetName,
+} from '@/config/appleLayoutConfig';
+import { initSkin, persistSkin, type Skin } from '@/config/skin';
 import type { UserInfo, VodItem, WatchProgress } from '@/types/cms';
 
 declare global {
@@ -80,10 +89,23 @@ export interface AppState {
   addRecentSearch: (keyword: string) => void;
   removeRecentSearch: (keyword: string) => void;
   clearRecentSearches: () => void;
+
+  skin: Skin;
+  setSkin: (skin: Skin) => void;
+
+  appleLayout: AppleLayoutConfig;
+  layoutDrawerOpen: boolean;
+  setLayoutDrawerOpen: (open: boolean) => void;
+  updateAppleLayout: (updater: (prev: AppleLayoutConfig) => AppleLayoutConfig) => void;
+  applyApplePreset: (preset: ApplePresetName) => void;
+  importAppleLayoutJson: (rawJson: string) => boolean;
+  resetAppleLayout: () => void;
 }
 
 const initialTvMode = detectInitialTvMode();
 applyTvBodyClass(initialTvMode);
+const initialSkin = initSkin();
+const initialAppleLayout = loadAppleLayoutConfig(import.meta.env.VITE_APPLE_LAYOUT_PRESET);
 
 export const useAppStore = create<AppState>((set, get) => ({
   tvMode: initialTvMode,
@@ -228,5 +250,44 @@ export const useAppStore = create<AppState>((set, get) => ({
   clearRecentSearches: () => {
     writeStorage(KEY_RECENT_SEARCHES, []);
     set({ recentSearches: [] });
+  },
+
+  skin: initialSkin,
+  setSkin: (skin) => {
+    persistSkin(skin);
+    set({ skin });
+  },
+
+  appleLayout: initialAppleLayout,
+  layoutDrawerOpen: false,
+  setLayoutDrawerOpen: (open) => set({ layoutDrawerOpen: open }),
+  updateAppleLayout: (updater) => {
+    const next = sanitizeAppleLayoutConfig(updater(get().appleLayout));
+    saveAppleLayoutConfig(next);
+    set({ appleLayout: next });
+  },
+  applyApplePreset: (preset) => {
+    const next = createApplePreset(preset);
+    saveAppleLayoutConfig(next);
+    set({ appleLayout: next });
+  },
+  importAppleLayoutJson: (rawJson) => {
+    try {
+      const parsed = JSON.parse(rawJson);
+      const next = sanitizeAppleLayoutConfig(parsed);
+      saveAppleLayoutConfig(next);
+      set({ appleLayout: next });
+      return true;
+    } catch {
+      return false;
+    }
+  },
+  resetAppleLayout: () => {
+    const envPreset = import.meta.env.VITE_APPLE_LAYOUT_PRESET;
+    const preset: ApplePresetName =
+      envPreset === 'tv-plus' || envPreset === 'compact' ? envPreset : 'editorial';
+    const next = createApplePreset(preset);
+    saveAppleLayoutConfig(next);
+    set({ appleLayout: next });
   },
 }));

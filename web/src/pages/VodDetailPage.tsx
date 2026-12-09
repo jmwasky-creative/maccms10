@@ -24,6 +24,8 @@ export function VodDetailPage() {
   const localProgress = useAppStore((s) => s.localProgress);
   const isLocalFavorite = useAppStore((s) => s.isLocalFavorite);
   const toggleLocalFavorite = useAppStore((s) => s.toggleLocalFavorite);
+  const skin = useAppStore((s) => s.skin);
+  const appleLayout = useAppStore((s) => s.appleLayout);
   const isLoggedIn = user?.is_login === 1;
 
   const [selectedSourceIdx, setSelectedSourceIdx] = useState(0);
@@ -139,6 +141,223 @@ export function VodDetailPage() {
       ? `&startTime=${Math.floor(savedProgress.point)}`
       : ''
   }`;
+
+  if (skin === 'apple') {
+    const radiusClass = appleLayout.buttonShape === 'pill' ? 'rounded-full' : 'rounded-xl';
+    return (
+      <div className="bg-white text-[#1d1d1f] pb-16">
+        {/* Apple TV+ Wide Hero Header */}
+        <section className="relative overflow-hidden bg-black text-white">
+          {hasSlide ? (
+            <img
+              src={detail.vod_pic_slide}
+              alt={detail.vod_name}
+              className="absolute inset-0 h-full w-full object-cover opacity-55"
+            />
+          ) : (
+            <img
+              src={detail.vod_pic}
+              alt={detail.vod_name}
+              className="absolute inset-0 h-full w-full scale-110 object-cover blur-3xl opacity-45"
+            />
+          )}
+          <div className="absolute inset-0 bg-gradient-to-t from-black via-black/55 to-black/25" />
+          <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/45 to-transparent" />
+
+          <div className="relative z-10 mx-auto max-w-[1360px] px-5 py-12 md:px-8 md:py-16">
+            <div className="flex flex-col md:flex-row gap-8 items-start md:items-end">
+              <div className="w-36 sm:w-44 md:w-52 shrink-0 overflow-hidden rounded-2xl border border-white/20 bg-[#1c1c1e] shadow-2xl">
+                <img
+                  src={detail.vod_pic}
+                  alt={detail.vod_name}
+                  className="aspect-[2/3] w-full object-cover"
+                />
+              </div>
+
+              <div className="flex-1 space-y-4">
+                <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
+                  {scoreNum > 0 && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-1 backdrop-blur-md">
+                      <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                      {scoreNum.toFixed(1)}
+                    </span>
+                  )}
+                  {detail.vod_year && (
+                    <span className="rounded-full bg-white/12 px-3 py-1">{detail.vod_year}</span>
+                  )}
+                  {detail.vod_area && (
+                    <span className="rounded-full bg-white/12 px-3 py-1">{detail.vod_area}</span>
+                  )}
+                  {detail.vod_remarks && (
+                    <span className="rounded-full bg-[#0071e3]/80 px-3 py-1 text-white">
+                      {detail.vod_remarks}
+                    </span>
+                  )}
+                </div>
+
+                <h1 className="text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tight text-white">
+                  {detail.vod_name}
+                </h1>
+                {detail.vod_sub && (
+                  <p className="text-sm text-white/70">{detail.vod_sub}</p>
+                )}
+
+                {(detail.vod_blurb || detail.vod_content) && (
+                  <p className="max-w-3xl text-sm sm:text-base leading-relaxed text-white/80 line-clamp-3">
+                    {detail.vod_blurb || detail.vod_content?.replace(/<[^>]+>/g, '')}
+                  </p>
+                )}
+
+                <div className="flex flex-wrap items-center gap-3 pt-2">
+                  <Link
+                    to={isShortDrama ? theaterResumeUrl : playUrl}
+                    data-focusable="true"
+                    className={`inline-flex items-center gap-2 bg-[#0071e3] px-6 py-2.5 text-sm font-medium text-white hover:bg-[#0077ed] transition-colors ${radiusClass}`}
+                  >
+                    <Play className="h-4 w-4 fill-current" />
+                    {savedProgress
+                      ? `继续播放 ${savedProgress.episode_name || `第${savedProgress.nid}集`}`
+                      : isShortDrama
+                        ? '进入红果剧场'
+                        : '立即播放'}
+                  </Link>
+
+                  {isShortDrama ? (
+                    <Link
+                      to={playUrl}
+                      data-focusable="true"
+                      className={`inline-flex items-center gap-2 bg-white/15 px-5 py-2.5 text-sm font-medium text-white backdrop-blur-md hover:bg-white/25 transition-colors ${radiusClass}`}
+                    >
+                      横屏影院播放
+                    </Link>
+                  ) : (
+                    episodes.length > 0 && (
+                      <Link
+                        to={theaterResumeUrl}
+                        data-focusable="true"
+                        className={`inline-flex items-center gap-2 bg-white/15 px-5 py-2.5 text-sm font-medium text-white backdrop-blur-md hover:bg-white/25 transition-colors ${radiusClass}`}
+                      >
+                        <Smartphone className="h-4 w-4" />
+                        竖屏剧场
+                      </Link>
+                    )
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => favMutation.mutate()}
+                    disabled={favMutation.isPending}
+                    data-focusable="true"
+                    className={`inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-medium backdrop-blur-md transition-colors ${radiusClass} ${
+                      isFav
+                        ? 'bg-white text-[#1d1d1f]'
+                        : 'bg-white/15 text-white hover:bg-white/25'
+                    }`}
+                  >
+                    {isFav ? <BookmarkCheck className="h-4 w-4 text-[#0071e3]" /> : <Bookmark className="h-4 w-4" />}
+                    {isFav ? '已收藏' : '收藏'}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => diggMutation.mutate()}
+                    disabled={diggMutation.isPending || hasLiked}
+                    data-focusable="true"
+                    className={`inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium backdrop-blur-md transition-colors ${radiusClass} ${
+                      hasLiked
+                        ? 'bg-[#0071e3]/35 text-white'
+                        : 'bg-white/15 text-white hover:bg-white/25'
+                    }`}
+                  >
+                    <ThumbsUp className="h-4 w-4" />
+                    <span>{localUpCount ?? detail.vod_up ?? 0}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Apple Spec-Grid Metadata + Episode Pills */}
+        <section className="mx-auto max-w-[1360px] px-5 py-10 md:px-8 space-y-10">
+          {(detail.vod_director || detail.vod_actor) && (
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              {detail.vod_director && (
+                <div className="rounded-2xl bg-[#f5f5f7] p-4">
+                  <div className="text-xs font-medium text-[#6e6e73]">导演</div>
+                  <div className="mt-1 text-sm font-medium text-[#1d1d1f]">{detail.vod_director}</div>
+                </div>
+              )}
+              {detail.vod_actor && (
+                <div className="rounded-2xl bg-[#f5f5f7] p-4 sm:col-span-2">
+                  <div className="text-xs font-medium text-[#6e6e73]">主演</div>
+                  <div className="mt-1 text-sm font-medium text-[#1d1d1f] line-clamp-2">{detail.vod_actor}</div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {sources.length > 0 ? (
+            <div className="space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="text-xl font-semibold tracking-tight text-[#1d1d1f]">选集播放</h2>
+                {sources.length > 1 && (
+                  <div className="inline-flex flex-wrap gap-1.5 rounded-2xl bg-[#f5f5f7] p-1">
+                    {sources.map((src, idx) => (
+                      <button
+                        key={`${src.from}-${idx}`}
+                        type="button"
+                        onClick={() => setSelectedSourceIdx(idx)}
+                        data-focusable="true"
+                        className={`rounded-xl px-3.5 py-1.5 text-xs font-medium transition-all ${
+                          idx === selectedSourceIdx
+                            ? 'bg-white text-[#1d1d1f] shadow-xs'
+                            : 'text-[#6e6e73] hover:text-[#1d1d1f]'
+                        }`}
+                      >
+                        {src.player_info?.show || src.from || `线路 ${idx + 1}`}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-8 lg:grid-cols-10 gap-2.5">
+                {episodes.map((ep, idx) => {
+                  const sid = selectedSourceIdx + 1;
+                  const nid = idx + 1;
+                  const isCurrentSaved = savedProgress?.sid === sid && savedProgress?.nid === nid;
+
+                  return (
+                    <Link
+                      key={`${sid}-${nid}-${ep.name}`}
+                      to={
+                        isShortDrama
+                          ? `/theater/${detail.vod_id}?sid=${sid}&nid=${nid}`
+                          : `/play/${detail.vod_id}/${sid}/${nid}`
+                      }
+                      data-focusable="true"
+                      className={`truncate rounded-xl px-3 py-2.5 text-center text-xs font-medium transition-colors ${
+                        isCurrentSaved
+                          ? 'bg-[#0071e3] text-white shadow-xs'
+                          : 'bg-[#f5f5f7] text-[#1d1d1f] hover:bg-[#e8e8ed]'
+                      }`}
+                    >
+                      {ep.name}
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          ) : (
+            <div className="rounded-3xl bg-[#f5f5f7] p-10 text-center text-sm text-[#6e6e73]">
+              暂无可用播放源
+            </div>
+          )}
+        </section>
+      </div>
+    );
+  }
 
   return (
     <div className="pb-16">

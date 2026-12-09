@@ -6,7 +6,8 @@ interface ImportMetaEnv {
   readonly VITE_CMS_PROXY_TARGET?: string;
   readonly VITE_BASE_PATH?: string;
   readonly VITE_SHORT_DRAMA_TYPE_IDS?: string;
-  readonly VITE_SKIN?: 'default' | 'gold' | 'aurora' | 'light';
+  readonly VITE_SKIN?: 'default' | 'gold' | 'aurora' | 'light' | 'apple';
+  readonly VITE_APPLE_LAYOUT_PRESET?: 'editorial' | 'tv-plus' | 'compact';
 }
 
 interface ImportMeta {

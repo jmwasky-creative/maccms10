@@ -9,6 +9,7 @@ import {
   Tv,
   User,
 } from 'lucide-react';
+import { AppleShell } from '@/components/apple/AppleShell';
 import { useTvNavigation } from '@/hooks/useTvNavigation';
 import { useAppStore } from '@/stores/useAppStore';
 
@@ -31,6 +32,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const tvMode = useAppStore((s) => s.tvMode);
   const toggleTvMode = useAppStore((s) => s.toggleTvMode);
   const user = useAppStore((s) => s.user);
+  const skin = useAppStore((s) => s.skin);
 
   useTvNavigation();
 
@@ -47,6 +49,10 @@ export function AppShell({ children }: { children: ReactNode }) {
         {children}
       </div>
     );
+  }
+
+  if (skin === 'apple') {
+    return <AppleShell>{children}</AppleShell>;
   }
 
   return (

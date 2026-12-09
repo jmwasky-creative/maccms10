@@ -3,6 +3,7 @@ import { useQueries, useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { Flame, Play, Sparkles } from 'lucide-react';
 import { api, isShortDramaVod } from '@/api';
+import { AppleDiscoveryView } from '@/components/apple/AppleDiscoveryView';
 import { HeroBanner } from '@/components/common/HeroBanner';
 import { MediaSlider } from '@/components/common/MediaSlider';
 import { TitleCard } from '@/components/common/TitleCard';
@@ -29,6 +30,7 @@ export function DiscoveryPage() {
   useTvNavigation();
   const user = useAppStore((s) => s.user);
   const localProgress = useAppStore((s) => s.localProgress);
+  const skin = useAppStore((s) => s.skin);
   const isLoggedIn = user?.is_login === 1;
 
   const { data: bannerItems = [], isLoading: bannerLoading } = useQuery({
@@ -109,6 +111,21 @@ export function DiscoveryPage() {
     () => topCategories.find((c) => isShortDramaVod(c.type_id)),
     [topCategories],
   );
+
+  if (skin === 'apple') {
+    return (
+      <AppleDiscoveryView
+        bannerItems={bannerItems}
+        bannerLoading={bannerLoading}
+        continueItems={continueItems}
+        recommendList={recommendList}
+        hotList={hotList}
+        topCategories={topCategories}
+        categoryQueries={categoryQueries}
+        shortDramaCategory={shortDramaCategory}
+      />
+    );
+  }
 
   return (
     <div className="space-y-8 pb-12">

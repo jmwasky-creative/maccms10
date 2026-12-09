@@ -281,7 +281,7 @@ class Vod extends Base
             ]);
         }
 
-        $result = Db::table('mac_vod')->distinct(true)->field('vod_year')->where(['type_id_1' => $param['type_id_1']])->select();
+        $result = Db::table('mac_vod')->distinct(true)->field('vod_year')->where(['type_id|type_id_1' => (int)$param['type_id_1'], 'vod_status' => 1])->select();
         $return = [];
         foreach ($result as $index => $item) {
             if (!empty($item['vod_year'])){
@@ -318,7 +318,7 @@ class Vod extends Base
             ]);
         }
 
-        $result = Db::table('mac_vod')->distinct(true)->field('vod_class')->where(['type_id_1' => $param['type_id_1']])->select();
+        $result = Db::table('mac_vod')->distinct(true)->field('vod_class')->where(['type_id|type_id_1' => (int)$param['type_id_1'], 'vod_status' => 1])->select();
         $return = [];
         foreach ($result as $index => $item) {
             if (!empty($item['vod_class'])){
@@ -355,7 +355,7 @@ class Vod extends Base
             ]);
         }
 
-        $result = Db::table('mac_vod')->distinct(true)->field('vod_area')->where(['type_id_1' => $param['type_id_1']])->select();
+        $result = Db::table('mac_vod')->distinct(true)->field('vod_area')->where(['type_id|type_id_1' => (int)$param['type_id_1'], 'vod_status' => 1])->select();
         $return = [];
         foreach ($result as $index => $item) {
             if (!empty($item['vod_area'])){

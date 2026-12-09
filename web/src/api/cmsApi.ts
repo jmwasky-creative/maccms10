@@ -139,7 +139,8 @@ export const cmsApi: CmsClient = {
         vod_class: params?.vod_class,
         vod_area: params?.vod_area,
         vod_year: params?.vod_year,
-        orderby: params?.orderby ?? 'time',
+        orderby:
+          params?.orderby && params.orderby !== 'time' ? params.orderby : undefined,
       },
     });
   },
@@ -160,7 +161,8 @@ export const cmsApi: CmsClient = {
         type_ids: resolvedTypeIds,
         offset: params?.offset ?? 0,
         limit: params?.limit ?? 10,
-        orderby: params?.orderby ?? 'time',
+        orderby:
+          params?.orderby && params.orderby !== 'time' ? params.orderby : undefined,
         seed: params?.seed,
       },
     });
@@ -178,25 +180,38 @@ export const cmsApi: CmsClient = {
   },
 
   async getFilterOptions(typeId) {
+    if (!typeId || typeId <= 0) {
+      return { classes: [], areas: [], years: [] };
+    }
     const [clsRes, areaRes, yearRes] = await Promise.all([
       requestJson<{ rows?: string[] } | string[]>('vod/get_class', {
-        params: { type_id: typeId },
+        params: { type_id_1: typeId },
       }).catch(() => []),
       requestJson<{ rows?: string[] } | string[]>('vod/get_area', {
-        params: { type_id: typeId },
+        params: { type_id_1: typeId },
       }).catch(() => []),
       requestJson<{ rows?: string[] } | string[]>('vod/get_year', {
-        params: { type_id: typeId },
+        params: { type_id_1: typeId },
       }).catch(() => []),
     ]);
 
     const toArr = (v: { rows?: string[] } | string[]): string[] =>
       Array.isArray(v) ? v : v?.rows ?? [];
 
+    const splitUnique = (arr: string[]) =>
+      Array.from(
+        new Set(
+          arr
+            .flatMap((item) => String(item).split(','))
+            .map((s) => s.trim())
+            .filter(Boolean),
+        ),
+      );
+
     return {
-      classes: toArr(clsRes),
-      areas: toArr(areaRes),
-      years: toArr(yearRes),
+      classes: splitUnique(toArr(clsRes)),
+      areas: splitUnique(toArr(areaRes)),
+      years: splitUnique(toArr(yearRes)),
     };
   },
 

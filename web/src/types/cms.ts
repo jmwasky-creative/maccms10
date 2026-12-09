@@ -162,7 +162,7 @@ export interface VodListParams {
   vod_class?: string;
   vod_area?: string;
   vod_year?: string;
-  orderby?: 'time' | 'hits' | 'hits_day' | 'hits_week' | 'hits_month' | 'score' | 'up';
+  orderby?: 'time' | 'pubdate' | 'hits' | 'hits_day' | 'hits_week' | 'hits_month' | 'score' | 'up';
 }
 
 export interface ShortFeedParams {

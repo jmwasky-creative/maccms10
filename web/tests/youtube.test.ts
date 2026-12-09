@@ -3,8 +3,10 @@ import test from 'node:test';
 import {
   extractYouTubeVideoId,
   getYouTubeEmbedUrl,
+  getYouTubeExternalOpenUrl,
   getYouTubeThumbnailUrl,
   getYouTubeWatchUrl,
+  isInAppBrowser,
   isYouTubeShortsUrl,
   isYouTubeThumbnailUrl,
   isYouTubeUrl,
@@ -42,7 +44,15 @@ test('isYouTubeShortsUrl, thumbnails, and embed URL generation work properly', (
 
   assert.equal(
     getYouTubeWatchUrl('https://www.youtube.com/shorts/_ak28Nr7JAU'),
-    'https://www.youtube.com/watch?v=_ak28Nr7JAU',
+    'https://www.youtube.com/shorts/_ak28Nr7JAU',
+  );
+  assert.equal(
+    getYouTubeWatchUrl('https://www.youtube.com/shorts/_ak28Nr7JAU', 18),
+    'https://www.youtube.com/watch?v=_ak28Nr7JAU&t=18s',
+  );
+  assert.equal(
+    getYouTubeWatchUrl('https://www.youtube.com/watch?v=e-P5IFTqB98', 90),
+    'https://www.youtube.com/watch?v=e-P5IFTqB98&t=90s',
   );
 
   const embed = getYouTubeEmbedUrl('e-P5IFTqB98', {
@@ -84,4 +94,31 @@ test('sourceUtils accepts CMS YouTube URLs while continuing to block jiexi/ifram
   assert.equal(filtered.length, 1);
   assert.equal(filtered[0].from, 'youtube');
   assert.equal(filtered[0].urls.length, 1);
+});
+
+test('getYouTubeExternalOpenUrl routes Android Chrome to intent:// and iOS/Desktop/WebView to HTTPS', () => {
+  const iosUa = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
+  const androidChromeUa = 'Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
+  const wechatAndroidUa = 'Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36 MicroMessenger/8.0.50';
+
+  const iosRes = getYouTubeExternalOpenUrl('https://www.youtube.com/watch?v=e-P5IFTqB98', {
+    startSeconds: 45,
+    userAgent: iosUa,
+  });
+  assert.equal(iosRes.isAndroidIntent, false);
+  assert.equal(iosRes.href, 'https://www.youtube.com/watch?v=e-P5IFTqB98&t=45s');
+
+  const androidRes = getYouTubeExternalOpenUrl('https://www.youtube.com/watch?v=e-P5IFTqB98', {
+    startSeconds: 45,
+    userAgent: androidChromeUa,
+  });
+  assert.equal(androidRes.isAndroidIntent, true);
+  assert.ok(androidRes.href.startsWith('intent://www.youtube.com/watch?v=e-P5IFTqB98&t=45s#Intent;package=com.google.android.youtube;scheme=https;S.browser_fallback_url='));
+
+  assert.equal(isInAppBrowser(wechatAndroidUa), true);
+  const wechatRes = getYouTubeExternalOpenUrl('https://www.youtube.com/watch?v=e-P5IFTqB98', {
+    userAgent: wechatAndroidUa,
+  });
+  assert.equal(wechatRes.isAndroidIntent, false);
+  assert.equal(wechatRes.href, 'https://www.youtube.com/watch?v=e-P5IFTqB98');
 });

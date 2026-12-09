@@ -7,6 +7,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ChevronUp,
+  ExternalLink,
   Eye,
   EyeOff,
   Flame,
@@ -33,6 +34,7 @@ import {
 } from '@/components/shortdrama/sourceUtils';
 import { useAppStore } from '@/stores/useAppStore';
 import type { ShortFeedItem, VodDetail } from '@/types/cms';
+import { getYouTubeExternalOpenUrl, isYouTubeUrl } from '@/utils/youtube';
 
 const SPEED_CYCLE = [1, 1.25, 1.5, 2];
 
@@ -495,7 +497,7 @@ export function TheaterPage() {
               setEndCardOpen(true);
             }
           }}
-          renderOverlay={(_slide, idx, ctx) => {
+          renderOverlay={(slide, idx, ctx) => {
             if (ctx.cleanMode) return null;
             const epNumber = idx + 1;
             const epTitle = currentSource?.urls[idx]?.name || `第 ${epNumber} 集`;
@@ -572,6 +574,31 @@ export function TheaterPage() {
                       选集
                     </span>
                   </button>
+
+                  {isYouTubeUrl(slide.url) && (() => {
+                    const ext = getYouTubeExternalOpenUrl(slide.url, {
+                      startSeconds: ctx.currentTime,
+                    });
+                    return (
+                      <a
+                        href={ext.href}
+                        target={ext.isAndroidIntent ? '_self' : '_blank'}
+                        rel="noopener noreferrer"
+                        data-focusable="true"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          swiperHandleRef.current?.pause();
+                        }}
+                        className="flex flex-col items-center gap-1 text-white"
+                        aria-label="在 YouTube 打开"
+                      >
+                        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-red-500/25 border border-red-400/45 text-red-200 backdrop-blur-md hover:bg-red-500/40">
+                          <ExternalLink className="h-4 w-4" />
+                        </span>
+                        <span className="text-[11px] font-medium drop-shadow">原站看</span>
+                      </a>
+                    );
+                  })()}
                 </div>
 
                 {/* Bottom-left episode title & expandable synopsis */}

@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   ChevronLeft,
   ChevronRight,
+  ExternalLink,
   Gauge,
   ListVideo,
   Smartphone,
@@ -15,6 +16,7 @@ import {
 } from '@/components/player/CinemaPlayer';
 import { useTvNavigation } from '@/hooks/useTvNavigation';
 import { useAppStore } from '@/stores/useAppStore';
+import { getYouTubeExternalOpenUrl, isYouTubeUrl } from '@/utils/youtube';
 
 const SPEED_OPTIONS = [0.75, 1, 1.25, 1.5, 2];
 
@@ -227,6 +229,10 @@ export function PlayPage() {
   }
 
   const isShort = isShortDramaVod(detail.type_id, detail.type_id_1);
+  const isYouTubeEpisode = isYouTubeUrl(activeEpisode.url);
+  const externalOpen = isYouTubeEpisode
+    ? getYouTubeExternalOpenUrl(activeEpisode.url, { startSeconds: initialTime })
+    : null;
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-5 md:px-8 space-y-6 pb-14">
@@ -312,6 +318,26 @@ export function PlayPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
+          {isYouTubeEpisode && externalOpen && (
+            <a
+              href={externalOpen.href}
+              target={externalOpen.isAndroidIntent ? '_self' : '_blank'}
+              rel="noopener noreferrer"
+              data-focusable="true"
+              onClick={(e) => {
+                const cur = latestTimeRef.current.point;
+                const fresh = getYouTubeExternalOpenUrl(activeEpisode.url, {
+                  startSeconds: cur > 2 ? cur : initialTime,
+                });
+                e.currentTarget.href = fresh.href;
+                playerRef.current?.pause();
+              }}
+              className="mr-2 inline-flex items-center gap-1.5 rounded-xl bg-red-500/20 border border-red-400/35 px-3 py-1.5 text-xs font-semibold text-red-200 hover:bg-red-500/30 transition-colors"
+            >
+              <ExternalLink className="h-3.5 w-3.5" />
+              在 YouTube 打开
+            </a>
+          )}
           <span className="inline-flex items-center gap-1 text-xs text-gray-400 mr-1">
             <Gauge className="h-3.5 w-3.5" />
             倍速

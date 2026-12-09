@@ -7,7 +7,7 @@ import {
   useState,
 } from 'react';
 import { AlertCircle, ExternalLink, RotateCcw } from 'lucide-react';
-import { getYouTubeWatchUrl } from '@/utils/youtube';
+import { getYouTubeExternalOpenUrl } from '@/utils/youtube';
 
 interface YTPlayerInstance {
   playVideo?: () => void;
@@ -143,7 +143,7 @@ function loadYouTubeIframeApi(): Promise<YTNamespace> {
 
 function mapYouTubeError(code: number): string {
   if (code === 101 || code === 150) {
-    return '该视频作者已禁止站外嵌入播放，请前往 YouTube 原站观看';
+    return 'YouTube 嵌入播放受限（可能因人机校验或作者禁嵌），可点击下方前往 YouTube 原站观看';
   }
   if (code === 100) {
     return '该 YouTube 视频不存在或已设为私密';
@@ -444,7 +444,7 @@ export const YouTubePlayer = forwardRef<YouTubePlayerHandle, YouTubePlayerProps>
       };
     }, [videoId, autoplay, controls, loop, initialTime, ccLang, retrySeed]); // eslint-disable-line react-hooks/exhaustive-deps
 
-    const watchUrl = getYouTubeWatchUrl(videoId);
+    const externalOpen = getYouTubeExternalOpenUrl(videoId);
 
     return (
       <div className={`relative overflow-hidden bg-black ${className}`}>
@@ -468,8 +468,8 @@ export const YouTubePlayer = forwardRef<YouTubePlayerHandle, YouTubePlayerProps>
                 重新加载
               </button>
               <a
-                href={watchUrl}
-                target="_blank"
+                href={externalOpen.href}
+                target={externalOpen.isAndroidIntent ? '_self' : '_blank'}
                 rel="noopener noreferrer"
                 data-focusable="true"
                 className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-4 py-2 text-xs font-semibold text-white hover:bg-white/20"

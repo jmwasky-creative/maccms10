@@ -28,7 +28,7 @@ import {
 } from '@/components/shortdrama/formatUtils';
 import { isHlsUrl } from '@/components/shortdrama/sourceUtils';
 import { useAppStore } from '@/stores/useAppStore';
-import { extractYouTubeVideoId, getYouTubeWatchUrl } from '@/utils/youtube';
+import { extractYouTubeVideoId, getYouTubeExternalOpenUrl } from '@/utils/youtube';
 
 export interface ShortSlideItem {
   key: string;
@@ -1349,17 +1349,20 @@ export const ShortVideoSwiper = forwardRef<ShortVideoSwiperHandle, ShortVideoSwi
                               <RotateCw className="h-3.5 w-3.5" />
                               重新加载
                             </button>
-                            {slideYouTubeId && (
-                              <a
-                                href={getYouTubeWatchUrl(slideYouTubeId)}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                data-focusable="true"
-                                className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-white/20"
-                              >
-                                前往 YouTube
-                              </a>
-                            )}
+                            {slideYouTubeId && (() => {
+                              const ext = getYouTubeExternalOpenUrl(slide.url);
+                              return (
+                                <a
+                                  href={ext.href}
+                                  target={ext.isAndroidIntent ? '_self' : '_blank'}
+                                  rel="noopener noreferrer"
+                                  data-focusable="true"
+                                  className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-white/20"
+                                >
+                                  前往 YouTube
+                                </a>
+                              );
+                            })()}
                           </div>
                         </div>
                       </div>

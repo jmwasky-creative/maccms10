@@ -19,6 +19,7 @@ import { extractYouTubeVideoId } from '@/utils/youtube';
 export interface CinemaPlayerHandle {
   seekBy: (deltaSeconds: number) => void;
   togglePlay: () => void;
+  pause: () => void;
 }
 
 interface CinemaPlayerProps {
@@ -131,6 +132,17 @@ export const CinemaPlayer = forwardRef<CinemaPlayerHandle, CinemaPlayerProps>(
           } else {
             p.pause();
           }
+        },
+        pause: () => {
+          if (youtubeVideoId && ytRef.current) {
+            ytRef.current.pause();
+            return;
+          }
+          if (nativeHlsOnly && nativeVideoRef.current) {
+            nativeVideoRef.current.pause();
+            return;
+          }
+          playerRef.current?.pause();
         },
       }),
       [nativeHlsOnly, youtubeVideoId],

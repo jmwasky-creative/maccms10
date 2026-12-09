@@ -103,9 +103,67 @@ export function isYouTubeThumbnailUrl(url?: string): boolean {
   }
 }
 
-export function getYouTubeWatchUrl(videoIdOrUrl: string): string {
-  const id = extractYouTubeVideoId(videoIdOrUrl) || (VIDEO_ID_RE.test(videoIdOrUrl) ? videoIdOrUrl : '');
-  return id ? `https://www.youtube.com/watch?v=${id}` : 'https://www.youtube.com/';
+const IN_APP_BROWSER_RE =
+  /(MicroMessenger|Weibo|QQ\/|BytedanceWebview|Musical_ly|Aweme|Line\/|FBAN|FBAV|Instagram)/i;
+
+export function isInAppBrowser(userAgent?: string): boolean {
+  const ua =
+    userAgent ?? (typeof navigator !== 'undefined' ? navigator.userAgent : '');
+  return IN_APP_BROWSER_RE.test(ua);
+}
+
+export function getYouTubeWatchUrl(videoIdOrUrl: string, startSeconds?: number): string {
+  const id =
+    extractYouTubeVideoId(videoIdOrUrl) ||
+    (VIDEO_ID_RE.test(videoIdOrUrl) ? videoIdOrUrl : '');
+  if (!id) {
+    return 'https://www.youtube.com/';
+  }
+  const sec =
+    startSeconds && Number.isFinite(startSeconds) && startSeconds >= 2
+      ? Math.floor(startSeconds)
+      : 0;
+  if (isYouTubeShortsUrl(videoIdOrUrl) && sec === 0) {
+    return `https://www.youtube.com/shorts/${id}`;
+  }
+  return `https://www.youtube.com/watch?v=${id}${sec > 0 ? `&t=${sec}s` : ''}`;
+}
+
+export interface YouTubeExternalOpenTarget {
+  href: string;
+  fallbackUrl: string;
+  isAndroidIntent: boolean;
+}
+
+/**
+ * Build a native-gesture external open URL:
+ * - Android Chrome/Edge (outside in-app WebViews): intent:// to launch YouTube App with web fallback
+ * - iOS Safari / Desktop / In-App WebViews: standard HTTPS Universal Link / watch URL
+ */
+export function getYouTubeExternalOpenUrl(
+  videoIdOrUrl: string,
+  opts: { startSeconds?: number; userAgent?: string } = {},
+): YouTubeExternalOpenTarget {
+  const fallbackUrl = getYouTubeWatchUrl(videoIdOrUrl, opts.startSeconds);
+  const ua =
+    opts.userAgent ?? (typeof navigator !== 'undefined' ? navigator.userAgent : '');
+  const isAndroidChrome =
+    /Android/i.test(ua) && /(Chrome|EdgA)/i.test(ua) && !isInAppBrowser(ua);
+
+  if (isAndroidChrome && fallbackUrl.startsWith('https://')) {
+    const stripped = fallbackUrl.slice('https://'.length);
+    return {
+      href: `intent://${stripped}#Intent;package=com.google.android.youtube;scheme=https;S.browser_fallback_url=${encodeURIComponent(fallbackUrl)};end`,
+      fallbackUrl,
+      isAndroidIntent: true,
+    };
+  }
+
+  return {
+    href: fallbackUrl,
+    fallbackUrl,
+    isAndroidIntent: false,
+  };
 }
 
 export function getYouTubeThumbnailUrl(

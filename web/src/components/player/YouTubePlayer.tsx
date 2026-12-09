@@ -6,8 +6,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { AlertCircle, ExternalLink, RotateCcw } from 'lucide-react';
-import { getYouTubeExternalOpenUrl } from '@/utils/youtube';
+import { AlertCircle, RotateCcw } from 'lucide-react';
 
 interface YTPlayerInstance {
   playVideo?: () => void;
@@ -443,8 +442,6 @@ export const YouTubePlayer = forwardRef<YouTubePlayerHandle, YouTubePlayerProps>
       };
     }, [videoId, autoplay, controls, loop, initialTime, ccLang, retrySeed]); // eslint-disable-line react-hooks/exhaustive-deps
 
-    const externalOpen = getYouTubeExternalOpenUrl(videoId);
-
     return (
       <div className={`relative overflow-hidden bg-black ${className}`}>
         <div ref={hostRef} className="h-full w-full" />
@@ -466,16 +463,6 @@ export const YouTubePlayer = forwardRef<YouTubePlayerHandle, YouTubePlayerProps>
                 <RotateCcw className="h-3.5 w-3.5" />
                 重新加载
               </button>
-              <a
-                href={externalOpen.href}
-                target={externalOpen.isAndroidIntent ? '_self' : '_blank'}
-                rel="noopener noreferrer"
-                data-focusable="true"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-4 py-2 text-xs font-semibold text-white hover:bg-white/20"
-              >
-                <ExternalLink className="h-3.5 w-3.5" />
-                前往 YouTube 观看
-              </a>
             </div>
           </div>
         )}

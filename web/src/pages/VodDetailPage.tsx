@@ -4,7 +4,6 @@ import { Link, useParams } from 'react-router-dom';
 import {
   Bookmark,
   BookmarkCheck,
-  ExternalLink,
   Flame,
   Play,
   Smartphone,
@@ -15,7 +14,6 @@ import { api, isShortDramaVod } from '@/api';
 import { useTvNavigation } from '@/hooks/useTvNavigation';
 import { useAppStore } from '@/stores/useAppStore';
 import {
-  getYouTubeWatchUrl,
   isYouTubeThumbnailUrl,
   isYouTubeUrl,
 } from '@/utils/youtube';
@@ -141,7 +139,6 @@ export function VodDetailPage() {
   const firstEpisodeUrl = episodes[0]?.url || '';
   const isYouTubeSource = isYouTubeUrl(firstEpisodeUrl);
   const isYtPoster = isYouTubeThumbnailUrl(detail.vod_pic) && !isShortDrama;
-  const externalYouTubeUrl = isYouTubeSource ? getYouTubeWatchUrl(firstEpisodeUrl) : '';
 
   const playSid = savedProgress?.sid ? savedProgress.sid : selectedSourceIdx + 1;
   const playNid = savedProgress?.nid ? savedProgress.nid : 1;
@@ -276,19 +273,6 @@ export function VodDetailPage() {
                     {isFav ? <BookmarkCheck className="h-4 w-4 text-[#0071e3]" /> : <Bookmark className="h-4 w-4" />}
                     {isFav ? '已收藏' : '收藏'}
                   </button>
-
-                  {isYouTubeSource && externalYouTubeUrl && (
-                    <a
-                      href={externalYouTubeUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      data-focusable="true"
-                      className={`inline-flex items-center gap-1.5 bg-white/15 px-4 py-2.5 text-sm font-medium text-white backdrop-blur-md hover:bg-white/25 transition-colors ${radiusClass}`}
-                    >
-                      <ExternalLink className="h-4 w-4" />
-                      在 YouTube 查看原视频
-                    </a>
-                  )}
 
                   <button
                     type="button"
@@ -581,19 +565,6 @@ export function VodDetailPage() {
                   <ThumbsUp className="h-4 w-4" />
                   <span>{localUpCount ?? detail.vod_up ?? 0}</span>
                 </button>
-
-                {isYouTubeSource && externalYouTubeUrl && (
-                  <a
-                    href={externalYouTubeUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    data-focusable="true"
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-gray-800/80 border border-white/15 px-4 py-2.5 text-sm font-medium text-gray-200 hover:bg-gray-700/80 transition-colors"
-                  >
-                    <ExternalLink className="h-4 w-4" />
-                    在 YouTube 查看原视频
-                  </a>
-                )}
               </div>
             </div>
           </div>

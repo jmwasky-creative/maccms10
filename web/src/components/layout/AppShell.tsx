@@ -42,11 +42,18 @@ export function AppShell({ children }: { children: ReactNode }) {
   const isFeed = pathname === '/feed';
 
   if (isImmersive) {
-    return <div className="min-h-dvh bg-[var(--bg-canvas)] text-gray-100">{children}</div>;
+    return (
+      <div data-surface="video" className="min-h-dvh bg-[var(--bg-canvas)] text-gray-100">
+        {children}
+      </div>
+    );
   }
 
   return (
-    <div className="flex min-h-dvh bg-[var(--bg-canvas)] text-gray-100">
+    <div
+      data-surface={isFeed ? 'video' : 'page'}
+      className="flex min-h-dvh bg-[var(--bg-canvas)] text-gray-100"
+    >
       {/* Desktop & TV Left Sidebar */}
       <aside className="glass-nav hidden md:flex md:w-60 md:flex-col md:fixed md:inset-y-0 md:left-0 z-40 border-r border-white/10">
         <div className="flex h-16 items-center gap-3 px-5 border-b border-white/10">

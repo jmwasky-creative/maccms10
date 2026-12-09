@@ -4,7 +4,7 @@ import { App } from '@/App';
 import '@/index.css';
 import '@/themes.css';
 
-const SKINS = ['default', 'gold', 'aurora'] as const;
+const SKINS = ['default', 'gold', 'aurora', 'light'] as const;
 type Skin = (typeof SKINS)[number];
 
 function isSkin(value: string | null | undefined): value is Skin {

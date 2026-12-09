@@ -81,7 +81,7 @@
 - `mock`：内置演示数据（含电影、电视剧、竖屏短剧和公开测试流），不依赖 PHP/MySQL。
 - `cms`：配置 `VITE_CMS_API_BASE`（同域默认 `/api.php`）和 `VITE_SHORT_DRAMA_TYPE_IDS`。
 
-配色不改布局，构建时用 `VITE_SKIN` 选择：`default`（靛蓝夜，默认）、`gold`（鎏金暗夜）、`aurora`（极光青）。地址栏加 `?theme=gold`、`?theme=aurora` 或 `?theme=default` 只在当前标签页里临时预览。
+配色不改布局，构建时用 `VITE_SKIN` 选择：`default`（靛蓝夜，默认）、`gold`（鎏金暗夜）、`aurora`（极光青）、`light`（白底，剧场和播放页仍为深色）。地址栏加 `?theme=gold`、`?theme=aurora`、`?theme=light` 或 `?theme=default` 只在当前标签页里临时预览。
 
 ## 4. 后端扩展（本仓库）
 

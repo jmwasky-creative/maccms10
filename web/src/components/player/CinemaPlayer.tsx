@@ -10,10 +10,16 @@ import 'xgplayer/dist/index.min.css';
 import HlsPlugin from 'xgplayer-hls';
 import { AlertCircle, RotateCcw } from 'lucide-react';
 import { api } from '@/api';
+import {
+  YouTubePlayer,
+  type YouTubePlayerHandle,
+} from '@/components/player/YouTubePlayer';
+import { extractYouTubeVideoId } from '@/utils/youtube';
 
 export interface CinemaPlayerHandle {
   seekBy: (deltaSeconds: number) => void;
   togglePlay: () => void;
+  pause: () => void;
 }
 
 interface CinemaPlayerProps {
@@ -61,6 +67,9 @@ export const CinemaPlayer = forwardRef<CinemaPlayerHandle, CinemaPlayerProps>(
     const containerRef = useRef<HTMLDivElement>(null);
     const playerRef = useRef<Player | null>(null);
     const nativeVideoRef = useRef<HTMLVideoElement>(null);
+    const ytRef = useRef<YouTubePlayerHandle>(null);
+
+    const youtubeVideoId = extractYouTubeVideoId(url);
 
     const [activeUrl, setActiveUrl] = useState(url);
     const [usedProxy, setUsedProxy] = useState(false);
@@ -87,6 +96,10 @@ export const CinemaPlayer = forwardRef<CinemaPlayerHandle, CinemaPlayerProps>(
       ref,
       () => ({
         seekBy: (deltaSeconds: number) => {
+          if (youtubeVideoId && ytRef.current) {
+            ytRef.current.seekBy(deltaSeconds);
+            return;
+          }
           if (nativeHlsOnly && nativeVideoRef.current) {
             const v = nativeVideoRef.current;
             const dur = Number.isFinite(v.duration) ? v.duration : Infinity;
@@ -99,6 +112,10 @@ export const CinemaPlayer = forwardRef<CinemaPlayerHandle, CinemaPlayerProps>(
           p.currentTime = Math.max(0, Math.min(dur, (p.currentTime || 0) + deltaSeconds));
         },
         togglePlay: () => {
+          if (youtubeVideoId && ytRef.current) {
+            ytRef.current.togglePlay();
+            return;
+          }
           if (nativeHlsOnly && nativeVideoRef.current) {
             const v = nativeVideoRef.current;
             if (v.paused) {
@@ -116,12 +133,27 @@ export const CinemaPlayer = forwardRef<CinemaPlayerHandle, CinemaPlayerProps>(
             p.pause();
           }
         },
+        pause: () => {
+          if (youtubeVideoId && ytRef.current) {
+            ytRef.current.pause();
+            return;
+          }
+          if (nativeHlsOnly && nativeVideoRef.current) {
+            nativeVideoRef.current.pause();
+            return;
+          }
+          playerRef.current?.pause();
+        },
       }),
-      [nativeHlsOnly],
+      [nativeHlsOnly, youtubeVideoId],
     );
 
     // Sync playback rate
     useEffect(() => {
+      if (youtubeVideoId) {
+        ytRef.current?.setPlaybackRate(playbackRate);
+        return;
+      }
       if (nativeHlsOnly && nativeVideoRef.current) {
         nativeVideoRef.current.playbackRate = playbackRate;
         return;
@@ -129,11 +161,11 @@ export const CinemaPlayer = forwardRef<CinemaPlayerHandle, CinemaPlayerProps>(
       if (playerRef.current) {
         playerRef.current.playbackRate = playbackRate;
       }
-    }, [playbackRate, nativeHlsOnly, activeUrl]);
+    }, [playbackRate, nativeHlsOnly, activeUrl, youtubeVideoId]);
 
-    // Initialize xgplayer when MSE is available
+    // Initialize xgplayer when MSE is available (skipped for YouTube embeds)
     useEffect(() => {
-      if (nativeHlsOnly) return;
+      if (youtubeVideoId || nativeHlsOnly) return;
       const el = containerRef.current;
       if (!el || !activeUrl) return;
 
@@ -188,7 +220,7 @@ export const CinemaPlayer = forwardRef<CinemaPlayerHandle, CinemaPlayerProps>(
           // ignore destroy errors
         }
       };
-    }, [activeUrl, nativeHlsOnly, poster, vodId, sid, nid, usedProxy, url, retrySeed]);
+    }, [activeUrl, nativeHlsOnly, poster, vodId, sid, nid, usedProxy, url, retrySeed, youtubeVideoId]);
 
     const handleNativeError = () => {
       if (!usedProxy && isHlsUrl(url)) {
@@ -208,7 +240,25 @@ export const CinemaPlayer = forwardRef<CinemaPlayerHandle, CinemaPlayerProps>(
 
     return (
       <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-black border border-white/10 shadow-2xl">
-        {nativeHlsOnly ? (
+        {youtubeVideoId ? (
+          <YouTubePlayer
+            ref={ytRef}
+            videoId={youtubeVideoId}
+            autoplay={true}
+            muted={false}
+            controls={true}
+            initialTime={initialTime}
+            playbackRate={playbackRate}
+            onTimeUpdate={(cur, dur) => {
+              if (cur > 0) {
+                resumeTimeRef.current = cur;
+              }
+              onTimeUpdateRef.current?.(cur, dur);
+            }}
+            onEnded={() => onEndedRef.current?.()}
+            className="h-full w-full"
+          />
+        ) : nativeHlsOnly ? (
           <video
             ref={nativeVideoRef}
             key={`${activeUrl}-${retrySeed}`}

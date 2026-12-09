@@ -17,6 +17,10 @@ import 'xgplayer/es/index.css';
 import HlsPlugin from 'xgplayer-hls';
 import { api } from '@/api';
 import {
+  YouTubePlayer,
+  type YouTubePlayerHandle,
+} from '@/components/player/YouTubePlayer';
+import {
   formatMediaTime,
   getPreloadIndices,
   isSlideInRenderWindow,
@@ -24,6 +28,7 @@ import {
 } from '@/components/shortdrama/formatUtils';
 import { isHlsUrl } from '@/components/shortdrama/sourceUtils';
 import { useAppStore } from '@/stores/useAppStore';
+import { extractYouTubeVideoId } from '@/utils/youtube';
 
 export interface ShortSlideItem {
   key: string;
@@ -161,9 +166,13 @@ export const ShortVideoSwiper = forwardRef<ShortVideoSwiperHandle, ShortVideoSwi
     const [isScrubbing, setIsScrubbing] = useState(false);
     const [scrubTime, setScrubTime] = useState(0);
     const [hearts, setHearts] = useState<HeartBurst[]>([]);
+    const [ytStartTime, setYtStartTime] = useState(0);
+    const [ytNativeVisible, setYtNativeVisible] = useState(false);
 
     const swiperRef = useRef<SwiperInstance | null>(null);
     const playerRef = useRef<Player | null>(null);
+    const ytPlayerRef = useRef<YouTubePlayerHandle | null>(null);
+    const activeYouTubeIdRef = useRef<string | null>(null);
     const hlsRef = useRef<InstanceType<typeof HlsPlugin.Hls> | null>(null);
     const playerHostRef = useRef<HTMLDivElement | null>(null);
     const slotRefs = useRef<Map<number, HTMLDivElement>>(new Map());
@@ -252,6 +261,10 @@ export const ShortVideoSwiper = forwardRef<ShortVideoSwiperHandle, ShortVideoSwi
 
     const applyPlaybackRate = useCallback(
       (rate: number) => {
+        if (activeYouTubeIdRef.current && ytPlayerRef.current) {
+          ytPlayerRef.current.setPlaybackRate(rate);
+          return;
+        }
         const video = getVideoEl();
         if (video) {
           video.playbackRate = rate;
@@ -282,17 +295,33 @@ export const ShortVideoSwiper = forwardRef<ShortVideoSwiperHandle, ShortVideoSwi
         getCurrentTime: () => currentTimeRef.current,
         pause: () => {
           userPausedRef.current = true;
+          if (activeYouTubeIdRef.current && ytPlayerRef.current) {
+            ytPlayerRef.current.pause();
+            setIsPaused(true);
+            return;
+          }
           const video = getVideoEl();
           video?.pause();
           setIsPaused(true);
         },
         play: () => {
           userPausedRef.current = false;
+          if (activeYouTubeIdRef.current && ytPlayerRef.current) {
+            ytPlayerRef.current.play();
+            setIsPaused(false);
+            return;
+          }
           const video = getVideoEl();
           video?.play().catch(() => {});
           setIsPaused(false);
         },
         seekTo: (seconds: number) => {
+          if (activeYouTubeIdRef.current && ytPlayerRef.current && Number.isFinite(seconds)) {
+            ytPlayerRef.current.seekTo(seconds);
+            setCurrentTime(seconds);
+            currentTimeRef.current = seconds;
+            return;
+          }
           const video = getVideoEl();
           if (video && Number.isFinite(seconds)) {
             video.currentTime = Math.max(0, Math.min(durationRef.current || Infinity, seconds));
@@ -382,6 +411,14 @@ export const ShortVideoSwiper = forwardRef<ShortVideoSwiperHandle, ShortVideoSwi
 
     // Pause / resume when parent tab visibility or horizontal swipe changes (VePlayer-demo pattern)
     useEffect(() => {
+      if (activeYouTubeIdRef.current && ytPlayerRef.current) {
+        if (!isActiveView || isParentMoving) {
+          ytPlayerRef.current.pause();
+        } else if (!userPausedRef.current) {
+          ytPlayerRef.current.play();
+        }
+        return;
+      }
       const video = getVideoEl();
       if (!video) return;
 
@@ -682,9 +719,7 @@ export const ShortVideoSwiper = forwardRef<ShortVideoSwiperHandle, ShortVideoSwi
         const slot = slotRefs.current.get(index);
         if (!slide || !host || !slot) return;
 
-        if (host.parentElement !== slot) {
-          slot.appendChild(host);
-        }
+        const ytId = extractYouTubeVideoId(slide.url);
 
         const seq = ++loadSeqRef.current;
         userPausedRef.current = false;
@@ -711,10 +746,28 @@ export const ShortVideoSwiper = forwardRef<ShortVideoSwiperHandle, ShortVideoSwi
         setIsPaused(false);
         setIsBuffering(true);
         setHasError(false);
+        setYtNativeVisible(false);
         setCurrentTime(startSec);
         currentTimeRef.current = startSec;
         setDuration(0);
         durationRef.current = 0;
+
+        if (ytId) {
+          // Pause and detach xgplayer when the active slide is a YouTube embed
+          getVideoEl()?.pause();
+          void destroyHls();
+          if (host.parentElement) {
+            host.remove();
+          }
+          isSwitchingStreamRef.current = false;
+          setYtStartTime(startSec);
+          setIsMuted(!soundUnlockedRef.current);
+          return;
+        }
+
+        if (host.parentElement !== slot) {
+          slot.appendChild(host);
+        }
 
         if (!slide.url) {
           isSwitchingStreamRef.current = false;
@@ -726,12 +779,14 @@ export const ShortVideoSwiper = forwardRef<ShortVideoSwiperHandle, ShortVideoSwi
         ensurePlayerCreated(host);
         void loadStreamUrl(slide.url, seq, startSec);
       },
-      [ensurePlayerCreated, loadStreamUrl],
+      [destroyHls, ensurePlayerCreated, getVideoEl, loadStreamUrl],
     );
 
     // Key solely on active slide identity (key + url), NOT on the slides array reference!
     // This prevents parent metadata/URL updates from spuriously reloading the playing video.
     const activeSlide = slides[activeIndex];
+    const activeYouTubeId = activeSlide ? extractYouTubeVideoId(activeSlide.url) : null;
+    activeYouTubeIdRef.current = activeYouTubeId;
     const activeSlideIdentity = activeSlide
       ? `${activeIndex}::${activeSlide.key}::${activeSlide.url}`
       : '';
@@ -817,6 +872,10 @@ export const ShortVideoSwiper = forwardRef<ShortVideoSwiperHandle, ShortVideoSwi
           swiperRef.current?.slidePrev();
         } else if (e.key === ' ') {
           e.preventDefault();
+          if (activeYouTubeIdRef.current && ytPlayerRef.current) {
+            ytPlayerRef.current.togglePlay();
+            return;
+          }
           const video = getVideoEl();
           if (video) {
             if (video.paused) {
@@ -836,6 +895,10 @@ export const ShortVideoSwiper = forwardRef<ShortVideoSwiperHandle, ShortVideoSwi
     }, [keyboardNavEnabled, isActiveView, getVideoEl]);
 
     const togglePlay = useCallback(() => {
+      if (activeYouTubeIdRef.current && ytPlayerRef.current) {
+        ytPlayerRef.current.togglePlay();
+        return;
+      }
       const video = getVideoEl();
       if (!video) return;
       if (video.paused) {
@@ -860,9 +923,14 @@ export const ShortVideoSwiper = forwardRef<ShortVideoSwiperHandle, ShortVideoSwi
     const handleUnmute = useCallback(
       (e: React.MouseEvent) => {
         e.stopPropagation();
-        const video = getVideoEl();
         unlockSound();
         setIsMuted(false);
+        if (activeYouTubeIdRef.current && ytPlayerRef.current) {
+          ytPlayerRef.current.setMuted(false);
+          ytPlayerRef.current.play();
+          return;
+        }
+        const video = getVideoEl();
         if (video) {
           video.muted = false;
           video.volume = 0.85;
@@ -916,6 +984,12 @@ export const ShortVideoSwiper = forwardRef<ShortVideoSwiperHandle, ShortVideoSwi
           window.clearTimeout(longPressTimerRef.current);
         }
         longPressTimerRef.current = window.setTimeout(() => {
+          if (activeYouTubeIdRef.current && ytPlayerRef.current) {
+            longPressTriggeredRef.current = true;
+            setIsSpeedBoost(true);
+            applyPlaybackRate(2);
+            return;
+          }
           const video = getVideoEl();
           if (video && !video.paused) {
             longPressTriggeredRef.current = true;
@@ -1056,9 +1130,13 @@ export const ShortVideoSwiper = forwardRef<ShortVideoSwiperHandle, ShortVideoSwi
         setCurrentTime(targetSec);
         currentTimeRef.current = targetSec;
 
-        const video = getVideoEl();
-        if (video && Number.isFinite(targetSec)) {
-          video.currentTime = targetSec;
+        if (activeYouTubeIdRef.current && ytPlayerRef.current && Number.isFinite(targetSec)) {
+          ytPlayerRef.current.seekTo(targetSec);
+        } else {
+          const video = getVideoEl();
+          if (video && Number.isFinite(targetSec)) {
+            video.currentTime = targetSec;
+          }
         }
         if (swiperRef.current) {
           swiperRef.current.allowTouchMove = true;
@@ -1083,14 +1161,12 @@ export const ShortVideoSwiper = forwardRef<ShortVideoSwiperHandle, ShortVideoSwi
         }
 
         const prevItem = slidesRef.current[prevIdx];
-        const video = getVideoEl();
-
-        if (prevItem && video && Number(video.duration || 0) > 0) {
+        if (prevItem && durationRef.current > 0) {
           onProgressRef.current?.(
             prevIdx,
             prevItem,
-            Number(video.currentTime || 0),
-            Number(video.duration || 0),
+            currentTimeRef.current,
+            durationRef.current,
           );
         }
 
@@ -1133,6 +1209,7 @@ export const ShortVideoSwiper = forwardRef<ShortVideoSwiperHandle, ShortVideoSwi
           {slides.map((slide, index) => {
             const inWindow = isSlideInRenderWindow(activeIndex, index, 2);
             const isActive = index === activeIndex;
+            const slideYouTubeId = extractYouTubeVideoId(slide.url);
 
             return (
               <SwiperSlide key={slide.key} className="relative h-full w-full overflow-hidden bg-black">
@@ -1155,13 +1232,67 @@ export const ShortVideoSwiper = forwardRef<ShortVideoSwiperHandle, ShortVideoSwi
                       className="absolute inset-0 z-10 flex items-center justify-center bg-transparent"
                     />
 
+                    {/* Active YouTube slide engine (unmounted on inactive slides to save memory/audio) */}
+                    {isActive && slideYouTubeId && (
+                      <div className="absolute inset-0 z-[11] flex items-center justify-center bg-black">
+                        <YouTubePlayer
+                          key={slide.key}
+                          ref={ytPlayerRef}
+                          videoId={slideYouTubeId}
+                          autoplay={isActiveView && !isParentMoving}
+                          muted={!soundUnlocked}
+                          controls={false}
+                          initialTime={ytStartTime}
+                          playbackRate={isSpeedBoost ? 2 : playbackRate}
+                          onReady={() => {
+                            setIsBuffering(false);
+                          }}
+                          onStateChange={(st) => {
+                            if (st === 'playing') {
+                              setIsPlaying(true);
+                              setIsPaused(false);
+                              setIsBuffering(false);
+                              setHasError(false);
+                              setYtNativeVisible(true);
+                            } else if (st === 'paused') {
+                              setIsPaused(true);
+                              setIsBuffering(false);
+                            } else if (st === 'buffering') {
+                              setIsBuffering(true);
+                            }
+                          }}
+                          onTimeUpdate={(cur, dur) => {
+                            setCurrentTime(cur);
+                            currentTimeRef.current = cur;
+                            setDuration(dur);
+                            durationRef.current = dur;
+                            const now = Date.now();
+                            if (now - lastProgressSentRef.current >= 5000 && dur > 0) {
+                              lastProgressSentRef.current = now;
+                              onProgressRef.current?.(index, slide, cur, dur);
+                            }
+                          }}
+                          onEnded={() => {
+                            onEndedRef.current?.(index, slide, swiperRef.current);
+                          }}
+                          onError={() => {
+                            setIsBuffering(false);
+                            setYtNativeVisible(true);
+                          }}
+                          className="h-full w-full"
+                        />
+                      </div>
+                    )}
+
                     {/* Poster-first crisp cover layer above video (z-12) so video canvas never flashes black before first frame */}
                     {slide.poster && (
                       <img
                         src={slide.poster}
                         alt={slide.title || ''}
                         className={`pointer-events-none absolute inset-0 z-[12] h-full w-full object-cover transition-opacity duration-300 ${
-                          isActive && isPlaying ? 'opacity-0' : 'opacity-100'
+                          isActive && (isPlaying || (slideYouTubeId && ytNativeVisible))
+                            ? 'opacity-0'
+                            : 'opacity-100'
                         }`}
                       />
                     )}
@@ -1209,17 +1340,21 @@ export const ShortVideoSwiper = forwardRef<ShortVideoSwiperHandle, ShortVideoSwi
                       <div className="pointer-events-none absolute inset-0 z-[25] flex items-center justify-center">
                         <div className="pointer-events-auto flex flex-col items-center gap-2.5 rounded-2xl bg-black/80 px-5 py-4 text-center backdrop-blur-md border border-white/15">
                           <span className="text-xs font-medium text-rose-300">
-                            视频加载失败，可重试或上滑切换
+                            {slideYouTubeId
+                              ? 'YouTube 视频暂无法嵌入播放，可重试或前往原站观看'
+                              : '视频加载失败，可重试或上滑切换'}
                           </span>
-                          <button
-                            type="button"
-                            data-focusable="true"
-                            onClick={handleRetryCurrent}
-                            className="inline-flex items-center gap-1.5 rounded-full bg-rose-500 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-rose-400"
-                          >
-                            <RotateCw className="h-3.5 w-3.5" />
-                            重新加载
-                          </button>
+                          <div className="flex flex-wrap items-center justify-center gap-2">
+                            <button
+                              type="button"
+                              data-focusable="true"
+                              onClick={handleRetryCurrent}
+                              className="inline-flex items-center gap-1.5 rounded-full bg-rose-500 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-rose-400"
+                            >
+                              <RotateCw className="h-3.5 w-3.5" />
+                              重新加载
+                            </button>
+                          </div>
                         </div>
                       </div>
                     )}

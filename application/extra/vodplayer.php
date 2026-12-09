@@ -1,5 +1,18 @@
 <?php
 return array (
+  'youtube' => 
+  array (
+    'status' => '1',
+    'from' => 'youtube',
+    'show' => 'YouTube官方播放器',
+    'des' => 'YouTube 官方 IFrame 嵌入播放（支持 watch/shorts/youtu.be）',
+    'target' => '_self',
+    'ps' => '0',
+    'parse' => '',
+    'sort' => '909',
+    'tip' => '无需安装任何插件，直接填写 YouTube 视频或 Shorts 链接',
+    'id' => 'youtube',
+  ),
   'dplayer' => 
   array (
     'status' => '1',

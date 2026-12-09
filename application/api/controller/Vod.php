@@ -174,7 +174,7 @@ class Vod extends Base
         // 解析播放源列表 vod_play_list
         $playList = [];
         if (!empty($res['vod_play_from']) && !empty($res['vod_play_url'])) {
-            $playerConfig = config('maccms.player') ?: [];
+            $playerConfig = config('vodplayer') ?: (config('maccms.player') ?: []);
             $froms = explode('$$$', $res['vod_play_from']);
             $urls = explode('$$$', $res['vod_play_url']);
             foreach ($froms as $k => $from) {
@@ -281,7 +281,7 @@ class Vod extends Base
             ]);
         }
 
-        $result = Db::table('mac_vod')->distinct(true)->field('vod_year')->where(['type_id_1' => $param['type_id_1']])->select();
+        $result = Db::table('mac_vod')->distinct(true)->field('vod_year')->where(['type_id|type_id_1' => (int)$param['type_id_1'], 'vod_status' => 1])->select();
         $return = [];
         foreach ($result as $index => $item) {
             if (!empty($item['vod_year'])){
@@ -318,7 +318,7 @@ class Vod extends Base
             ]);
         }
 
-        $result = Db::table('mac_vod')->distinct(true)->field('vod_class')->where(['type_id_1' => $param['type_id_1']])->select();
+        $result = Db::table('mac_vod')->distinct(true)->field('vod_class')->where(['type_id|type_id_1' => (int)$param['type_id_1'], 'vod_status' => 1])->select();
         $return = [];
         foreach ($result as $index => $item) {
             if (!empty($item['vod_class'])){
@@ -355,7 +355,7 @@ class Vod extends Base
             ]);
         }
 
-        $result = Db::table('mac_vod')->distinct(true)->field('vod_area')->where(['type_id_1' => $param['type_id_1']])->select();
+        $result = Db::table('mac_vod')->distinct(true)->field('vod_area')->where(['type_id|type_id_1' => (int)$param['type_id_1'], 'vod_status' => 1])->select();
         $return = [];
         foreach ($result as $index => $item) {
             if (!empty($item['vod_area'])){
@@ -1101,10 +1101,13 @@ class Vod extends Base
     }
 
     /**
-     * 判断 URL 是否为 http(s) 直链 m3u8/mp4
+     * 判断 URL 是否为 http(s) 直链 m3u8/mp4 或合规 YouTube 视频地址
      */
     protected function isDirectPlayableUrl($url)
     {
+        if ($this->isYouTubeHttpUrl($url)) {
+            return true;
+        }
         $parts = parse_url((string)$url);
         if (!is_array($parts)) {
             return false;
@@ -1115,6 +1118,51 @@ class Vod extends Base
         }
         $path = (string)($parts['path'] ?? '');
         return (bool)preg_match('/\.(m3u8|mp4)$/i', $path);
+    }
+
+    /**
+     * 校验是否为官方白名单域名下的有效 YouTube 视频链接
+     */
+    protected function isYouTubeHttpUrl($url)
+    {
+        $parts = parse_url(trim((string)$url));
+        if (!is_array($parts)) {
+            return false;
+        }
+        $scheme = strtolower((string)($parts['scheme'] ?? ''));
+        if (!in_array($scheme, ['http', 'https'], true)) {
+            return false;
+        }
+        $host = strtolower((string)($parts['host'] ?? ''));
+        $allowedHosts = [
+            'youtube.com',
+            'www.youtube.com',
+            'm.youtube.com',
+            'music.youtube.com',
+            'youtu.be',
+            'www.youtu.be',
+            'youtube-nocookie.com',
+            'www.youtube-nocookie.com',
+        ];
+        if (!in_array($host, $allowedHosts, true)) {
+            return false;
+        }
+
+        $path = trim((string)($parts['path'] ?? ''), '/');
+        $segments = $path === '' ? [] : explode('/', $path);
+        $vid = '';
+
+        if ($host === 'youtu.be' || $host === 'www.youtu.be') {
+            $vid = $segments[0] ?? '';
+        } elseif ($path === 'watch') {
+            $query = [];
+            parse_str((string)($parts['query'] ?? ''), $query);
+            $vid = (string)($query['v'] ?? '');
+        } elseif (count($segments) >= 2 && in_array($segments[0], ['shorts', 'embed', 'live'], true)) {
+            $vid = $segments[1] ?? '';
+        }
+
+        return (bool)preg_match('/^[a-zA-Z0-9_-]{11}$/', $vid);
     }
 
     /**

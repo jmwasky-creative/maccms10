@@ -1,4 +1,5 @@
-import type { VodEpisode, VodPlaySource } from '@/types/cms';
+import type { VodEpisode, VodPlaySource } from '../../types/cms';
+import { isYouTubeUrl } from '../../utils/youtube.ts';
 
 export interface PlayableSource {
   /** 1-based source index matching MacCMS sid */
@@ -14,6 +15,9 @@ const DIRECT_URL_RE = /\.(m3u8|mp4|mov|webm)(\?|#|$)/i;
 export function isDirectPlayableUrl(url: string): boolean {
   if (!url) return false;
   const trimmed = url.trim();
+  if (isYouTubeUrl(trimmed)) {
+    return true;
+  }
   if (!/^https?:\/\//i.test(trimmed) && !trimmed.startsWith('/')) {
     return false;
   }

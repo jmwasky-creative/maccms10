@@ -13,6 +13,10 @@ import {
 import { api, isShortDramaVod } from '@/api';
 import { useTvNavigation } from '@/hooks/useTvNavigation';
 import { useAppStore } from '@/stores/useAppStore';
+import {
+  isYouTubeThumbnailUrl,
+  isYouTubeUrl,
+} from '@/utils/youtube';
 
 export function VodDetailPage() {
   useTvNavigation();
@@ -132,6 +136,9 @@ export function VodDetailPage() {
   const isShortDrama = isShortDramaVod(detail.type_id, detail.type_id_1);
   const hasSlide = Boolean(detail.vod_pic_slide && detail.vod_pic_slide.trim());
   const scoreNum = Number(detail.vod_score ?? 0);
+  const firstEpisodeUrl = episodes[0]?.url || '';
+  const isYouTubeSource = isYouTubeUrl(firstEpisodeUrl);
+  const isYtPoster = isYouTubeThumbnailUrl(detail.vod_pic) && !isShortDrama;
 
   const playSid = savedProgress?.sid ? savedProgress.sid : selectedSourceIdx + 1;
   const playNid = savedProgress?.nid ? savedProgress.nid : 1;
@@ -166,11 +173,15 @@ export function VodDetailPage() {
 
           <div className="relative z-10 mx-auto max-w-[1360px] px-5 py-12 md:px-8 md:py-16">
             <div className="flex flex-col md:flex-row gap-8 items-start md:items-end">
-              <div className="w-36 sm:w-44 md:w-52 shrink-0 overflow-hidden rounded-2xl border border-white/20 bg-[#1c1c1e] shadow-2xl">
+              <div
+                className={`${
+                  isYtPoster ? 'w-56 sm:w-64 md:w-72' : 'w-36 sm:w-44 md:w-52'
+                } shrink-0 overflow-hidden rounded-2xl border border-white/20 bg-[#1c1c1e] shadow-2xl`}
+              >
                 <img
                   src={detail.vod_pic}
                   alt={detail.vod_name}
-                  className="aspect-[2/3] w-full object-cover"
+                  className={`${isYtPoster ? 'aspect-video' : 'aspect-[2/3]'} w-full object-cover`}
                 />
               </div>
 
@@ -191,6 +202,11 @@ export function VodDetailPage() {
                   {detail.vod_remarks && (
                     <span className="rounded-full bg-[#0071e3]/80 px-3 py-1 text-white">
                       {detail.vod_remarks}
+                    </span>
+                  )}
+                  {isYouTubeSource && (
+                    <span className="rounded-full bg-rose-500/85 px-3 py-1 text-white">
+                      YouTube 原创科普 · {detail.vod_director || 'YouTube'}
                     </span>
                   )}
                 </div>
@@ -382,11 +398,15 @@ export function VodDetailPage() {
         <div className="relative z-10 mx-auto max-w-6xl px-4 py-8 md:px-8 md:py-12">
           <div className="flex flex-col md:flex-row gap-6 md:gap-8 items-start">
             {/* Poster */}
-            <div className="w-36 sm:w-44 md:w-52 shrink-0 overflow-hidden rounded-2xl border border-white/15 bg-gray-900 shadow-2xl">
+            <div
+              className={`${
+                isYtPoster ? 'w-56 sm:w-64 md:w-72' : 'w-36 sm:w-44 md:w-52'
+              } shrink-0 overflow-hidden rounded-2xl border border-white/15 bg-gray-900 shadow-2xl`}
+            >
               <img
                 src={detail.vod_pic}
                 alt={detail.vod_name}
-                className="aspect-[2/3] w-full object-cover"
+                className={`${isYtPoster ? 'aspect-video' : 'aspect-[2/3]'} w-full object-cover`}
               />
             </div>
 
@@ -422,7 +442,12 @@ export function VodDetailPage() {
                 {isShortDrama && (
                   <span className="inline-flex items-center gap-1 rounded-md bg-rose-500/25 border border-rose-400/30 px-2 py-0.5 text-rose-200">
                     <Flame className="h-3 w-3" />
-                    竖屏短剧
+                    {isYouTubeSource ? '科普短视频' : '竖屏短剧'}
+                  </span>
+                )}
+                {isYouTubeSource && (
+                  <span className="inline-flex items-center gap-1 rounded-md bg-red-500/20 border border-red-400/30 px-2 py-0.5 text-red-200">
+                    YouTube 原创科普 · {detail.vod_director || 'YouTube'}
                   </span>
                 )}
               </div>

@@ -1,11 +1,13 @@
 import { Link } from 'react-router-dom';
 import { Star } from 'lucide-react';
 import { isShortDramaVod } from '@/api';
+import { isYouTubeThumbnailUrl } from '@/utils/youtube';
 import type { VodItem } from '@/types/cms';
 
 interface TitleCardProps {
   vod: VodItem;
   to?: string;
+  aspect?: 'auto' | 'poster' | 'video';
   progressPercent?: number;
   subtitle?: string;
   className?: string;
@@ -14,11 +16,14 @@ interface TitleCardProps {
 export function TitleCard({
   vod,
   to,
+  aspect = 'auto',
   progressPercent,
   subtitle,
   className = '',
 }: TitleCardProps) {
   const isShort = isShortDramaVod(vod.type_id, vod.type_id_1);
+  const isYtThumb = isYouTubeThumbnailUrl(vod.vod_pic);
+  const useVideoAspect = aspect === 'video' || (aspect === 'auto' && isYtThumb && !isShort);
   const target = to ?? `/vod/${vod.vod_id}`;
   const scoreNum = Number(vod.vod_score ?? 0);
 
@@ -28,7 +33,11 @@ export function TitleCard({
       data-focusable="true"
       className={`group tv-hide-hover relative flex flex-col overflow-hidden rounded-xl bg-[var(--bg-surface)] border border-white/10 hover:border-indigo-400/50 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-indigo-950/40 ${className}`}
     >
-      <div className="relative aspect-[2/3] w-full overflow-hidden bg-gray-900">
+      <div
+        className={`relative w-full overflow-hidden bg-gray-900 ${
+          useVideoAspect ? 'aspect-video' : 'aspect-[2/3]'
+        }`}
+      >
         <img
           src={vod.vod_pic}
           alt={vod.vod_name}
@@ -56,10 +65,10 @@ export function TitleCard({
           )}
         </div>
 
-        {/* Short drama indicator */}
+        {/* Short drama / Shorts indicator */}
         {isShort && (
           <span className="absolute bottom-2.5 left-2 rounded bg-rose-500/90 px-1.5 py-0.5 text-[10px] font-semibold text-white">
-            短剧
+            {isYtThumb ? '科普短片' : '短剧'}
           </span>
         )}
 
